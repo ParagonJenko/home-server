@@ -181,6 +181,11 @@
   .cal-period.pq1{background:color-mix(in srgb,#4d96ff 18%,transparent)} .cal-period.pq2{background:color-mix(in srgb,#4d96ff 36%,transparent)}
   .cal-period.pq3{background:color-mix(in srgb,#f0a84a 20%,transparent)} .cal-period.pq4{background:color-mix(in srgb,#f0a84a 40%,transparent)}
   .cal-period.sm{font-size:.66rem; padding:.12rem .45rem}
+  .cal-day.fq1{background:color-mix(in srgb,#4d96ff 7%,var(--bg))} .cal-day.fq2{background:color-mix(in srgb,#4d96ff 14%,var(--bg))}
+  .cal-day.fq3{background:color-mix(in srgb,#f0a84a 8%,var(--bg))} .cal-day.fq4{background:color-mix(in srgb,#f0a84a 16%,var(--bg))}
+  .cal-day.cq1{box-shadow:inset 0 3px 0 color-mix(in srgb,#4d96ff 45%,transparent)} .cal-day.cq2{box-shadow:inset 0 3px 0 color-mix(in srgb,#4d96ff 85%,transparent)}
+  .cal-day.cq3{box-shadow:inset 0 3px 0 color-mix(in srgb,#f0a84a 50%,transparent)} .cal-day.cq4{box-shadow:inset 0 3px 0 color-mix(in srgb,#f0a84a 90%,transparent)}
+  .cal-qmark{font-family:var(--font-mono); font-size:.6rem; color:var(--fg); margin-top:.25rem; padding:.05rem .3rem; border-radius:4px; background:var(--surface); display:inline-block}
   .cal-legend{font-family:var(--font-mono); font-size:.62rem; color:var(--faint)}
   .cal-links{font-family:var(--font-mono); font-size:.68rem; margin:.5rem 0 0; color:var(--faint)}
   .cal-links a{color:var(--muted)}
@@ -527,7 +532,14 @@
     function dayCell(rows, dd, cls, label){
       var next = new Date(dd.getTime() + ms), today = day(new Date());
       var cell = el('div', 'cal-day' + (cls ? ' ' + cls : '') + (+dd === +today ? ' today' : ''));
+      // tint by quarter: fill = FY quarter, top line = calendar quarter (same colours as the sheet)
+      var pd = periods(dd); cell.className += ' fq' + pd.fy.q + ' cq' + pd.cal.q;
+      cell.title = pd.fy.label + '  |  ' + pd.cal.label;
       var dn = el('div', 'cal-dn'); dn.appendChild(el('span', null, label)); dn.appendChild(el('span', null, dd.getDate())); cell.appendChild(dn);
+      // mark the day a new quarter starts
+      var mo = dd.getMonth(), qStartMonth = mo % 3 === 0;
+      if(qStartMonth && dd.getDate() === FY_START_DAY) cell.appendChild(el('div', 'cal-qmark', pd.fy.label.replace(/ · H\d/, '') + ' starts'));
+      if(qStartMonth && dd.getDate() === 1) cell.appendChild(el('div', 'cal-qmark', pd.cal.label.replace(/ · H\d/, '') + ' starts'));
       var posts = rows.filter(function(e){ return e.type === 'Post' && e.start >= dd && e.start < next; });
       if(posts.length){
         var p = el('div', 'cal-posts');
@@ -600,7 +612,7 @@
       // Header: where we are in the year + Week/Month tabs
       var head = el('div', 'cal-head'), per = periods(today), pp = el('div', 'cal-periods');
       [per.fy, per.cal].forEach(function(x){ var s = el('span', 'cal-period pq' + x.q, x.label); s.title = x.title; pp.appendChild(s); });
-      pp.appendChild(el('span', 'cal-legend', 'blue H1 · amber H2'));
+      pp.appendChild(el('span', 'cal-legend', 'blue H1 · amber H2 · day fill = FY quarter, top line = calendar quarter'));
       head.appendChild(pp);
       var tabs = el('div', 'cal-tabs');
       [['week','Week'],['month','Month']].forEach(function(v){
