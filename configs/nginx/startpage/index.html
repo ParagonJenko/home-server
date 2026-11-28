@@ -177,6 +177,11 @@
   .cal-month .cal-day{min-height:4.4rem; padding:.35rem .4rem}
   .cal-day.other{opacity:.45}
   .cal-month .cal-dn span:first-child{display:none}
+  /* quarter colours, same as the sheet: blue = H1 (Q1 lighter, Q2 darker), amber = H2 (Q3 lighter, Q4 darker) */
+  .cal-period.pq1{background:color-mix(in srgb,#4d96ff 18%,transparent)} .cal-period.pq2{background:color-mix(in srgb,#4d96ff 36%,transparent)}
+  .cal-period.pq3{background:color-mix(in srgb,#f0a84a 20%,transparent)} .cal-period.pq4{background:color-mix(in srgb,#f0a84a 40%,transparent)}
+  .cal-period.sm{font-size:.66rem; padding:.12rem .45rem}
+  .cal-legend{font-family:var(--font-mono); font-size:.62rem; color:var(--faint)}
   .cal-links{font-family:var(--font-mono); font-size:.68rem; margin:.5rem 0 0; color:var(--faint)}
   .cal-links a{color:var(--muted)}
   @media (max-width:820px){ .cal-body{grid-template-columns:1fr} .cal-week{grid-template-columns:repeat(4,1fr)} }
@@ -512,9 +517,9 @@
       var cqs = new Date(y, (cq - 1) * 3, 1), cqe = new Date(y, cq * 3, 0);
       var o = {day:'numeric', month:'short', year:'numeric'};
       return {
-        cal: {label:'Y' + String(y).slice(2) + ' · H' + (cq <= 2 ? 1 : 2) + ' · Q' + cq,
+        cal: {q:cq, label:'Y' + String(y).slice(2) + ' · H' + (cq <= 2 ? 1 : 2) + ' · Q' + cq,
               title:'Calendar year ' + y + '. Q' + cq + ': ' + fmt(cqs,o) + ' to ' + fmt(cqe,o) + ' (' + Math.round((cqe - day(t)) / ms) + ' days left)'},
-        fy:  {label:'FY' + String(fyEnd.getFullYear()).slice(2) + ' · H' + (fq <= 2 ? 1 : 2) + ' · Q' + fq,
+        fy:  {q:fq, label:'FY' + String(fyEnd.getFullYear()).slice(2) + ' · H' + (fq <= 2 ? 1 : 2) + ' · Q' + fq,
               title:'Financial year (UK tax year) ' + fmt(fyStart,o) + ' to ' + fmt(fyEnd,o) + '. Q' + fq + ': ' + fmt(qs,o) + ' to ' + fmt(qe,o) + ' (' + Math.round((qe - day(t)) / ms) + ' days left)'}
       };
     }
@@ -551,6 +556,8 @@
       var prev = el('button', 'cal-btn', '‹'), next = el('button', 'cal-btn', '›'), now = el('button', 'cal-btn', 'This month');
       prev.onclick = function(){ monthOffset--; rerender(); }; next.onclick = function(){ monthOffset++; rerender(); }; now.onclick = function(){ monthOffset = 0; rerender(); };
       nav.appendChild(prev); nav.appendChild(el('span', 'cal-mtitle', fmt(first,{month:'long', year:'numeric'}))); nav.appendChild(next);
+      var mid = new Date(first.getFullYear(), first.getMonth(), 15), mp = periods(mid);
+      [mp.fy, mp.cal].forEach(function(x){ var s = el('span', 'cal-period sm pq' + x.q, x.label); s.title = x.title.replace(/ \(\d+ days left\)/g, ''); nav.appendChild(s); });
       if(monthOffset) nav.appendChild(now);
       wrap.appendChild(nav);
       var grid = el('div', 'cal-month');
@@ -592,7 +599,8 @@
       box.innerHTML = '';
       // Header: where we are in the year + Week/Month tabs
       var head = el('div', 'cal-head'), per = periods(today), pp = el('div', 'cal-periods');
-      [per.fy, per.cal].forEach(function(x){ var s = el('span', 'cal-period', x.label); s.title = x.title; pp.appendChild(s); });
+      [per.fy, per.cal].forEach(function(x){ var s = el('span', 'cal-period pq' + x.q, x.label); s.title = x.title; pp.appendChild(s); });
+      pp.appendChild(el('span', 'cal-legend', 'blue H1 · amber H2'));
       head.appendChild(pp);
       var tabs = el('div', 'cal-tabs');
       [['week','Week'],['month','Month']].forEach(function(v){
@@ -622,7 +630,7 @@
     }).catch(function(){
       box.innerHTML = '';
       var head = el('div', 'cal-head'), pp = el('div', 'cal-periods'), per = periods(day(new Date()));
-      [per.fy, per.cal].forEach(function(x){ var s = el('span', 'cal-period', x.label); s.title = x.title; pp.appendChild(s); });
+      [per.fy, per.cal].forEach(function(x){ var s = el('span', 'cal-period pq' + x.q, x.label); s.title = x.title; pp.appendChild(s); });
       head.appendChild(pp); box.appendChild(head);
       var m = el('p', 'cal-msg'); m.innerHTML = 'Calendar not connected yet. Publish the <b>Calendar</b> tab of the ideaSquared Calendar sheet as CSV, then run <code>./configs/nginx/set-calendar-url.sh</code> on nuc1.';
       box.appendChild(m);
