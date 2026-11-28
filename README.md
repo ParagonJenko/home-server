@@ -47,6 +47,7 @@ configs/          The runnable definitions (run the file; don't retype from docs
   mergerfs/       Media pool fstab snippet + fill test
   media-pipeline/ qBittorrent + the Arr stack (compose + API setup)
   plex/           Plex (compose)
+  jellyfin/       Jellyfin (compose + API setup + verify)
   nginx/          Reverse-proxy config
   frigate/        NVR (compose + config)
   pbs/            Proxmox Backup Server VM + datastore + offsite sync

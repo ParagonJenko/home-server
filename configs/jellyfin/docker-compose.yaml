@@ -1,0 +1,21 @@
+# jellyfin/docker-compose.yaml — LXC 221. Library mounted read-only.
+# Same paths as Plex: /library/movies and /library/tv all the way through — do not remap.
+# Runs as the shared media user (1000:1000). The render node is handed into the LXC with
+# gid=1000 by configs/lxc/jellyfin.sh, so this user can open it without group juggling.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.11       # pinned — bump deliberately, back up /opt/jellyfin/config first
+    container_name: jellyfin
+    network_mode: host                      # :8096 HTTP; host net keeps DLNA/discovery working on the LAN
+    user: "1000:1000"
+    environment:
+      TZ: "Europe/London"
+      JELLYFIN_PublishedServerUrl: "https://jellyfin.home.alexjenkinson.com"
+    volumes:
+      - /opt/jellyfin/config:/config
+      - /opt/jellyfin/cache:/cache          # transcode scratch — on the capped LXC rootfs, never the pool
+      - /data/library/movies:/library/movies:ro
+      - /data/library/tv:/library/tv:ro
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # Intel Quick Sync (N150 iGPU)
+    restart: unless-stopped

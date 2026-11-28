@@ -30,6 +30,7 @@ MACs are generated at `pct create`, so collect them off the real device after St
 | nginx — LXC 240 | reserved | `192.168.1.20` | BC:24:11:18:CB:C0 | — | **Every front name resolves to this IP.** Fill first |
 | media-pipeline — LXC 210 | reserved | `192.168.1.21` | BC:24:11:D8:99:DD | media-pipeline.home.alexjenkinson.com (sonarr/radarr/bazarr/prowlarr/qbittorrent.home.alexjenkinson.com) | Never proxied under its own name; it is Nginx's backend target |
 | plex — LXC 220 | reserved | `192.168.1.22` | BC:24:11:2B:4B:45 | plex-lxc.home.alexjenkinson.com (front: plex.home.alexjenkinson.com) | Backend name points here; front points at Nginx |
+| jellyfin — LXC 221 | reserved | `192.168.1.26` | TBD | jellyfin-lxc.home.alexjenkinson.com (front: jellyfin.home.alexjenkinson.com) | Free Quick Sync transcoding; runs alongside Plex during the switch. Backend name points here; front points at Nginx |
 | amp — LXC 230 | reserved | `192.168.1.23` | BC:24:11:07:4E:37 | amp-lxc.home.alexjenkinson.com (front: amp.home.alexjenkinson.com) | Proxied by Nginx (:443 → backend :8080). Backend name points here; front points at Nginx |
 | frigate — LXC 111 (nuc2, privileged) | reserved | `192.168.1.24` | BC:24:11:93:A9:FA | frigate-lxc.home.alexjenkinson.com (front: frigate.home.alexjenkinson.com) | Port 5000 is unauthenticated — never proxy/expose |
 | homeassistant — VM 910 (nuc2) | reserved | `192.168.1.25` | bc:24:11:27:42:ce | homeassistant.home.alexjenkinson.com | Accessed directly on :80 (restored config; HAOS default is 8123). Proxying needs `use_x_forwarded_for` + `trusted_proxies` in HA's config |
@@ -44,8 +45,8 @@ MACs are generated at `pct create`, so collect them off the real device after St
 
 Three groups — nothing resolves without all three. `configs/pi/adguard-rewrites.py` reads this table and pushes them over the API.
 
-1. **Front names → Nginx's IP** (`.20`): `plex.home.alexjenkinson.com`, `frigate.home.alexjenkinson.com`, `sonarr.home.alexjenkinson.com`, `radarr.home.alexjenkinson.com`, `bazarr.home.alexjenkinson.com`, `prowlarr.home.alexjenkinson.com`, `qbittorrent.home.alexjenkinson.com`, `amp.home.alexjenkinson.com`, `property.home.alexjenkinson.com`, `start.home.alexjenkinson.com` (static start page served by Nginx, not a proxy).
-2. **Backend names → the container's own IP**: `plex-lxc.home.alexjenkinson.com`, `frigate-lxc.home.alexjenkinson.com`, `media-pipeline.home.alexjenkinson.com`, `amp-lxc.home.alexjenkinson.com`, `property-lxc.home.alexjenkinson.com`.
+1. **Front names → Nginx's IP** (`.20`): `plex.home.alexjenkinson.com`, `jellyfin.home.alexjenkinson.com`, `frigate.home.alexjenkinson.com`, `sonarr.home.alexjenkinson.com`, `radarr.home.alexjenkinson.com`, `bazarr.home.alexjenkinson.com`, `prowlarr.home.alexjenkinson.com`, `qbittorrent.home.alexjenkinson.com`, `amp.home.alexjenkinson.com`, `property.home.alexjenkinson.com`, `start.home.alexjenkinson.com` (static start page served by Nginx, not a proxy).
+2. **Backend names → the container's own IP**: `plex-lxc.home.alexjenkinson.com`, `jellyfin-lxc.home.alexjenkinson.com`, `frigate-lxc.home.alexjenkinson.com`, `media-pipeline.home.alexjenkinson.com`, `amp-lxc.home.alexjenkinson.com`, `property-lxc.home.alexjenkinson.com`.
 3. **Hosts & cameras → their own IP**: `cam-*.home.alexjenkinson.com`, `robovac.home.alexjenkinson.com`, `homeassistant.home.alexjenkinson.com`, `nuc1`, `nuc2`, `pbs`, `pi.home.alexjenkinson.com`.
 
 ## Resolver policy

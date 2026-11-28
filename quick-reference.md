@@ -22,6 +22,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | Tool | URL | Direct backend |
 |---|---|---|
 | Plex | `https://plex.home.alexjenkinson.com` | `192.168.1.22:32400` |
+| Jellyfin | `https://jellyfin.home.alexjenkinson.com` | `192.168.1.26:8096` |
 | Frigate | `https://frigate.home.alexjenkinson.com` | `192.168.1.24:8971` |
 | Sonarr | `https://sonarr.home.alexjenkinson.com` | `192.168.1.21:8989` |
 | Radarr | `https://radarr.home.alexjenkinson.com` | `192.168.1.21:7878` |
@@ -54,6 +55,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | `.21` | media-pipeline (Arrs + qBittorrent) |
 | `.22` / `.23` / `.24` | plex / amp / frigate |
 | `.25` | home assistant |
+| `.26` | jellyfin |
 | `.30`–`.33` | cameras (living-room / kitchen / bedroom / basement) |
 
 DHCP: dynamic pool `.40`–`.253`; reservations `.20`–`.39`; static infra `.2`–`.19`. Router DNS = the

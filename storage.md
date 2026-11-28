@@ -22,6 +22,7 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 |---|---|---|---|
 | media-pipeline (LXC 210) rootfs | nuc1 local-lvm | 20 G | — |
 | plex (LXC 220) rootfs | nuc1 local-lvm | 32 G | Stops importing, keeps serving |
+| jellyfin (LXC 221) rootfs | nuc1 local-lvm | 32 G | Transcode scratch + metadata; stops caching, keeps serving direct play |
 | amp (LXC 230) rootfs | nuc1 local-lvm | TBD G | — |
 | nginx (LXC 240) rootfs | nuc1 local-lvm | TBD G | — |
 | property-finder (LXC 260) rootfs | nuc1 local-lvm | 16 G | SQLite writes fail; scrapes stop, UI keeps serving |
@@ -40,6 +41,7 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 | Guest | RAM | Swap | Notes |
 |---|---|---|---|
 | media-pipeline (LXC 210) | **6 GB** | 2 GB | Was 2 GB — too tight for the 6-service Arr stack; a spike (Bazarr scan / FlareSolverr Chrome) swap-thrashed into 504s (2026-11-18). `GuestMemoryHigh` alert (>90%) now catches it early. |
+| jellyfin (LXC 221) | 2 GB | 512 MB | Quick Sync does the transcoding, so RAM stays low. Runs alongside Plex (220) during the switch: nuc1 ceilings ~14 GB of 15 until Plex is removed. |
 | property-finder (LXC 260) | 1.5 GB | 1 GB | Scraper's headless Chromium is the spike (every 6 h). nuc1 total with 210/220/230/240: ~12 GB of 15 — ceilings, not reservations, but watch `GuestMemoryHigh`. |
 
 Other guests keep their defaults until a `GuestMemoryHigh` alert says otherwise — raise + record here.
