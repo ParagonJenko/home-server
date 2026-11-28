@@ -269,7 +269,7 @@
     <details class="group" open id="cal-group">
       <summary class="group-label">📅 Coming up</summary>
       <div class="cal" id="cal"><p class="cal-msg">Loading the calendar…</p></div>
-      <p class="cal-links"><a href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=990011#gid=990011">Calendar tab</a> · <a href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=990010#gid=990010">Key dates</a> · <a href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=2002#gid=2002">Schedule now</a></p>
+      <p class="cal-links"><a href="https://docs.google.com/spreadsheets/d/1yawYX-mAEI3d6NkgOpPpWIH9kPB-woIi0YVtQRNy9As/edit?gid=238078062#gid=238078062">Calendar sheet</a> · <a href="https://docs.google.com/spreadsheets/d/1yawYX-mAEI3d6NkgOpPpWIH9kPB-woIi0YVtQRNy9As/edit?gid=468961042#gid=468961042">Key dates</a> · <a href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=2002#gid=2002">Schedule now</a></p>
     </details>
 
     <details class="group" open>
@@ -330,6 +330,7 @@
       <div class="grid">
         <a class="card" href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=2002#gid=2002"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-sheets.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GS</span></span><span class="meta"><span class="name">Social posting</span><span class="host">the sheet with everything</span></span></a>
         <a class="card" href="https://docs.google.com/spreadsheets/d/1FcItBSRRVzGjH7kIyJyYUVgLa4xWspX8Hec7v_YrsAo/edit?gid=0#gid=0"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-sheets.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GS</span></span><span class="meta"><span class="name">Social profiles</span><span class="host">every account + bios</span></span></a>
+        <a class="card" href="https://docs.google.com/spreadsheets/d/1yawYX-mAEI3d6NkgOpPpWIH9kPB-woIi0YVtQRNy9As/edit"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-sheets.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GS</span></span><span class="meta"><span class="name">Calendar</span><span class="host">key dates + schedule</span></span></a>
       </div>
     </details>
 
@@ -451,7 +452,7 @@
   }
 
   // Calendar — /calendar.csv is a redirect (set by set-calendar-url.sh) to the published
-  // Calendar tab of the social sheet: posts, campaigns, tax/company deadlines, milestones, renewals.
+  // Calendar tab of the ideaSquared Calendar sheet: posts, campaigns, tax/company deadlines, milestones, renewals.
   (function(){
     var box = document.getElementById('cal');
     var ICON = {Tax:'🧾', Company:'🏢', Milestone:'🚀', Renewal:'🔁', Event:'📌', Other:'📌'};
@@ -530,7 +531,7 @@
       if(!ul.children.length) ul.appendChild(el('li', 'cal-msg', 'Nothing in the next year.'));
       side.appendChild(ul); body.appendChild(side); box.appendChild(body);
     }).catch(function(){
-      msg('Calendar not connected yet. Publish the sheet\'s <b>Calendar</b> tab as CSV, then run <code>./configs/nginx/set-calendar-url.sh</code> on nuc1.');
+      msg('Calendar not connected yet. Publish the <b>Calendar</b> tab of the ideaSquared Calendar sheet as CSV, then run <code>./configs/nginx/set-calendar-url.sh</code> on nuc1.');
     });
   })();
 

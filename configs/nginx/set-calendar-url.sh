@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # set-calendar-url.sh — point start.home's calendar at the published Calendar tab of the
-# "ideaSquared Social - simple posting" sheet. Runs on nuc1 (Nginx is LXC 240).
+# "ideaSquared Calendar" sheet (in the ideaSquared Drive folder). Runs on nuc1 (Nginx is LXC 240).
 #
 # The published-to-web CSV link is unguessable but public to anyone who has it, and this repo
 # is public, so the link never goes in git: it lives only in /etc/nginx/startpage-calendar.conf
 # inside the Nginx container (homelab.conf includes it if it exists) and in ~/.homelab.env here.
 #
-# Get the link: open the sheet -> File -> Share -> Publish to web -> pick the "Calendar" tab
+# Get the link: open the ideaSquared Calendar sheet -> File -> Share -> Publish to web -> pick the "Calendar" tab
 # (not "Entire document") -> "Comma-separated values (.csv)" -> Publish -> copy the link.
 #   ./configs/nginx/set-calendar-url.sh
 set -euo pipefail
