@@ -39,6 +39,7 @@ scrape_configs:
     params: { module: [http_up] }
     static_configs:
       - { targets: ['http://plex-lxc.home.alexjenkinson.com:32400/identity'], labels: { service: plex } }
+      - { targets: ['http://jellyfin-lxc.home.alexjenkinson.com:8096/health'], labels: { service: jellyfin } }
       - { targets: ['http://frigate-lxc.home.alexjenkinson.com:8971/'],       labels: { service: frigate } }
       - { targets: ['http://homeassistant.home.alexjenkinson.com:80/'],       labels: { service: homeassistant } }
       - { targets: ['http://amp-lxc.home.alexjenkinson.com:8080/'],           labels: { service: amp } }
@@ -54,6 +55,30 @@ scrape_configs:
       - { targets: ['http://localhost:3000/api/health'],                     labels: { service: grafana } }
       - { targets: ['https://pbs.home.alexjenkinson.com:8007/'],              labels: { service: pbs } }
       - { targets: ['https://plex.home.alexjenkinson.com/'],                  labels: { service: nginx-tls } }
+    relabel_configs:
+      - { source_labels: [__address__], target_label: __param_target }
+      - { source_labels: [service],     target_label: instance }
+      - { target_label: __address__,    replacement: localhost:9115 }
+
+  # ---- ideaSquared ventures (public sites, prod + staging) ----
+  # Feeds the status dots on start.home only. Deliberately its own job so ServiceDown
+  # (job="blackbox-http") doesn't page you for a pre-launch or staging site being down.
+  - job_name: blackbox-ventures
+    metrics_path: /probe
+    scrape_interval: 60s
+    scrape_timeout: 20s
+    params: { module: [http_up] }
+    static_configs:
+      - { targets: ['https://ideasquared.co.uk/'], labels: { service: i2-site } }
+      - { targets: ['https://staging.ideasquared.co.uk/'], labels: { service: i2-site-staging } }
+      - { targets: ['https://adoptdontshop.app/'], labels: { service: ads-site } }
+      - { targets: ['https://rescue.adoptdontshop.app/'], labels: { service: ads-rescue } }
+      - { targets: ['https://admin.adoptdontshop.app/'], labels: { service: ads-admin } }
+      - { targets: ['https://staging.adoptdontshop.app/'], labels: { service: ads-site-staging } }
+      - { targets: ['https://staging-rescue.adoptdontshop.app/'], labels: { service: ads-rescue-staging } }
+      - { targets: ['https://staging-admin.adoptdontshop.app/'], labels: { service: ads-admin-staging } }
+      - { targets: ['https://creatrgrid.com/'], labels: { service: cg-site } }
+      - { targets: ['https://staging.creatrgrid.com/'], labels: { service: cg-site-staging } }
     relabel_configs:
       - { source_labels: [__address__], target_label: __param_target }
       - { source_labels: [service],     target_label: instance }
