@@ -63,6 +63,8 @@ scrape_configs:
   # ---- ideaSquared ventures (public sites, prod + staging) ----
   # Feeds the status dots on start.home only. Deliberately its own job so ServiceDown
   # (job="blackbox-http") doesn't page you for a pre-launch or staging site being down.
+  # ADS rescue + admin prod aren't deployed until the closed beta (Q1 2027) — add
+  # https://rescue.adoptdontshop.app/ and https://admin.adoptdontshop.app/ back then.
   - job_name: blackbox-ventures
     metrics_path: /probe
     scrape_interval: 60s
@@ -72,8 +74,6 @@ scrape_configs:
       - { targets: ['https://ideasquared.co.uk/'], labels: { service: i2-site } }
       - { targets: ['https://staging.ideasquared.co.uk/'], labels: { service: i2-site-staging } }
       - { targets: ['https://adoptdontshop.app/'], labels: { service: ads-site } }
-      - { targets: ['https://rescue.adoptdontshop.app/'], labels: { service: ads-rescue } }
-      - { targets: ['https://admin.adoptdontshop.app/'], labels: { service: ads-admin } }
       - { targets: ['https://staging.adoptdontshop.app/'], labels: { service: ads-site-staging } }
       - { targets: ['https://staging-rescue.adoptdontshop.app/'], labels: { service: ads-rescue-staging } }
       - { targets: ['https://staging-admin.adoptdontshop.app/'], labels: { service: ads-admin-staging } }
