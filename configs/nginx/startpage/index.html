@@ -79,6 +79,10 @@
     font-family:var(--font-head); font-weight:600; font-size:.95rem;
     background:color-mix(in srgb,var(--accent) 16%,transparent); color:var(--accent);
   }
+  .badge img{width:1.4rem; height:1.4rem; object-fit:contain; display:block}
+  .badge-emoji{display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; gap:.1rem}
+  .badge-emoji .emo{font-size:.9rem; font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  .badge-emoji .ltr{font-size:.55rem}
   .meta{flex:1; min-width:0}
   .name{display:block; font-weight:550; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .host{display:block; font-family:var(--font-mono); font-size:.68rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -107,52 +111,52 @@
     <div class="zone-head"><span class="dot"></span><h2>Home server</h2><span class="rule"></span></div>
 
     <div class="group">
-      <p class="group-label">Media</p>
+      <p class="group-label">🎬 Media</p>
       <div class="grid">
-        <a class="card" href="https://plex.home.alexjenkinson.com"><span class="badge">P</span><span class="meta"><span class="name">Plex</span><span class="host">plex.home</span></span></a>
-        <a class="card" href="https://jellyfin.home.alexjenkinson.com"><span class="badge">J</span><span class="meta"><span class="name">Jellyfin</span><span class="host">jellyfin.home</span></span></a>
-        <a class="card" href="https://sonarr.home.alexjenkinson.com"><span class="badge">S</span><span class="meta"><span class="name">Sonarr</span><span class="host">sonarr.home</span></span></a>
-        <a class="card" href="https://radarr.home.alexjenkinson.com"><span class="badge">R</span><span class="meta"><span class="name">Radarr</span><span class="host">radarr.home</span></span></a>
-        <a class="card" href="https://bazarr.home.alexjenkinson.com"><span class="badge">B</span><span class="meta"><span class="name">Bazarr</span><span class="host">bazarr.home</span></span></a>
-        <a class="card" href="https://prowlarr.home.alexjenkinson.com"><span class="badge">Pr</span><span class="meta"><span class="name">Prowlarr</span><span class="host">prowlarr.home</span></span></a>
-        <a class="card" href="https://qbittorrent.home.alexjenkinson.com"><span class="badge">qB</span><span class="meta"><span class="name">qBittorrent</span><span class="host">qbittorrent.home</span></span></a>
-        <a class="card" href="http://media-pipeline.home.alexjenkinson.com:6246"><span class="badge">M</span><span class="meta"><span class="name">Maintainerr</span><span class="host">media-pipeline:6246</span></span></a>
-        <a class="card" href="http://media-pipeline.home.alexjenkinson.com:8265"><span class="badge">T</span><span class="meta"><span class="name">Tdarr</span><span class="host">media-pipeline:8265</span></span></a>
-        <a class="card" href="https://amp.home.alexjenkinson.com"><span class="badge">A</span><span class="meta"><span class="name">AMP (games)</span><span class="host">amp.home</span></span></a>
+        <a class="card" href="https://plex.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>P</span></span><span class="meta"><span class="name">Plex</span><span class="host">plex.home</span></span></a>
+        <a class="card" href="https://jellyfin.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>J</span></span><span class="meta"><span class="name">Jellyfin</span><span class="host">jellyfin.home</span></span></a>
+        <a class="card" href="https://sonarr.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>S</span></span><span class="meta"><span class="name">Sonarr</span><span class="host">sonarr.home</span></span></a>
+        <a class="card" href="https://radarr.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>R</span></span><span class="meta"><span class="name">Radarr</span><span class="host">radarr.home</span></span></a>
+        <a class="card" href="https://bazarr.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bazarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>B</span></span><span class="meta"><span class="name">Bazarr</span><span class="host">bazarr.home</span></span></a>
+        <a class="card" href="https://prowlarr.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Pr</span></span><span class="meta"><span class="name">Prowlarr</span><span class="host">prowlarr.home</span></span></a>
+        <a class="card" href="https://qbittorrent.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>qB</span></span><span class="meta"><span class="name">qBittorrent</span><span class="host">qbittorrent.home</span></span></a>
+        <a class="card" href="http://media-pipeline.home.alexjenkinson.com:6246"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/maintainerr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>M</span></span><span class="meta"><span class="name">Maintainerr</span><span class="host">media-pipeline:6246</span></span></a>
+        <a class="card" href="http://media-pipeline.home.alexjenkinson.com:8265"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tdarr.png" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>T</span></span><span class="meta"><span class="name">Tdarr</span><span class="host">media-pipeline:8265</span></span></a>
+        <a class="card" href="https://amp.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/amp.png" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>A</span></span><span class="meta"><span class="name">AMP (games)</span><span class="host">amp.home</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Personal projects</p>
+      <p class="group-label">🛠️ Personal projects</p>
       <div class="grid">
-        <a class="card" href="https://property.home.alexjenkinson.com"><span class="badge">PF</span><span class="meta"><span class="name">Property finder</span><span class="host">property.home</span></span></a>
+        <a class="card" href="https://property.home.alexjenkinson.com"><span class="badge badge-emoji"><span class="emo">🏡</span><span class="ltr">PF</span></span><span class="meta"><span class="name">Property finder</span><span class="host">property.home</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Home &amp; cameras</p>
+      <p class="group-label">🏠 Home &amp; cameras</p>
       <div class="grid">
-        <a class="card" href="http://homeassistant.home.alexjenkinson.com"><span class="badge">HA</span><span class="meta"><span class="name">Home Assistant</span><span class="host">homeassistant.home</span></span></a>
-        <a class="card" href="https://frigate.home.alexjenkinson.com"><span class="badge">F</span><span class="meta"><span class="name">Frigate</span><span class="host">frigate.home</span></span></a>
+        <a class="card" href="http://homeassistant.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>HA</span></span><span class="meta"><span class="name">Home Assistant</span><span class="host">homeassistant.home</span></span></a>
+        <a class="card" href="https://frigate.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/frigate.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>F</span></span><span class="meta"><span class="name">Frigate</span><span class="host">frigate.home</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Monitoring</p>
+      <p class="group-label">📊 Monitoring</p>
       <div class="grid">
-        <a class="card" href="http://pi.home.alexjenkinson.com:3000"><span class="badge">G</span><span class="meta"><span class="name">Grafana</span><span class="host">pi:3000</span></span></a>
-        <a class="card" href="http://pi.home.alexjenkinson.com:9090"><span class="badge">Pm</span><span class="meta"><span class="name">Prometheus</span><span class="host">pi:9090</span></span></a>
-        <a class="card" href="http://pi.home.alexjenkinson.com:9093"><span class="badge">Am</span><span class="meta"><span class="name">Alertmanager</span><span class="host">pi:9093</span></span></a>
-        <a class="card" href="http://pi.home.alexjenkinson.com:8081"><span class="badge">Ad</span><span class="meta"><span class="name">AdGuard</span><span class="host">pi:8081</span></span></a>
+        <a class="card" href="http://pi.home.alexjenkinson.com:3000"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>G</span></span><span class="meta"><span class="name">Grafana</span><span class="host">pi:3000</span></span></a>
+        <a class="card" href="http://pi.home.alexjenkinson.com:9090"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Pm</span></span><span class="meta"><span class="name">Prometheus</span><span class="host">pi:9090</span></span></a>
+        <a class="card" href="http://pi.home.alexjenkinson.com:9093"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/alertmanager.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Am</span></span><span class="meta"><span class="name">Alertmanager</span><span class="host">pi:9093</span></span></a>
+        <a class="card" href="http://pi.home.alexjenkinson.com:8081"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/adguard-home.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Ad</span></span><span class="meta"><span class="name">AdGuard</span><span class="host">pi:8081</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Proxmox &amp; backup</p>
+      <p class="group-label">🗄️ Proxmox &amp; backup</p>
       <div class="grid">
-        <a class="card" href="https://nuc1.home.alexjenkinson.com:8006"><span class="badge">N1</span><span class="meta"><span class="name">Proxmox — nuc1</span><span class="host">nuc1:8006</span></span></a>
-        <a class="card" href="https://nuc2.home.alexjenkinson.com:8006"><span class="badge">N2</span><span class="meta"><span class="name">Proxmox — nuc2</span><span class="host">nuc2:8006</span></span></a>
-        <a class="card" href="https://pbs.home.alexjenkinson.com:8007"><span class="badge">PB</span><span class="meta"><span class="name">Backup (PBS)</span><span class="host">pbs:8007</span></span></a>
+        <a class="card" href="https://nuc1.home.alexjenkinson.com:8006"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>N1</span></span><span class="meta"><span class="name">Proxmox — nuc1</span><span class="host">nuc1:8006</span></span></a>
+        <a class="card" href="https://nuc2.home.alexjenkinson.com:8006"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>N2</span></span><span class="meta"><span class="name">Proxmox — nuc2</span><span class="host">nuc2:8006</span></span></a>
+        <a class="card" href="https://pbs.home.alexjenkinson.com:8007"><span class="badge badge-emoji"><span class="emo">💾</span><span class="ltr">PB</span></span><span class="meta"><span class="name">Backup (PBS)</span><span class="host">pbs:8007</span></span></a>
       </div>
     </div>
   </section>
@@ -161,30 +165,30 @@
     <div class="zone-head"><span class="dot"></span><h2>ideaSquared</h2><span class="rule"></span></div>
 
     <div class="group">
-      <p class="group-label">Project</p>
+      <p class="group-label">💡 Project</p>
       <div class="grid">
-        <a class="card" href="https://ideasquared.co.uk"><span class="badge">iS</span><span class="meta"><span class="name">ideaSquared</span><span class="host">ideasquared.co.uk</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop"><span class="badge">AD</span><span class="meta"><span class="name">AdoptDontShop</span><span class="host">github · repo</span></span></a>
-        <a class="card" href="https://www.servercontrolpanel.de/scp-ui/servers/976874/screen"><span class="badge">SV</span><span class="meta"><span class="name">ADS server</span><span class="host">servercontrolpanel.de</span></span></a>
+        <a class="card" href="https://ideasquared.co.uk"><span class="badge badge-emoji"><span class="emo">💡</span><span class="ltr">iS</span></span><span class="meta"><span class="name">ideaSquared</span><span class="host">ideasquared.co.uk</span></span></a>
+        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop"><span class="badge badge-emoji"><span class="emo">🐾</span><span class="ltr">AD</span></span><span class="meta"><span class="name">AdoptDontShop</span><span class="host">github · repo</span></span></a>
+        <a class="card" href="https://www.servercontrolpanel.de/scp-ui/servers/976874/screen"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">SV</span></span><span class="meta"><span class="name">ADS server</span><span class="host">servercontrolpanel.de</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Code</p>
+      <p class="group-label">💻 Code</p>
       <div class="grid">
-        <a class="card" href="https://github.com/ideaSquared"><span class="badge">GH</span><span class="meta"><span class="name">GitHub org</span><span class="host">github.com/ideaSquared</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop/actions"><span class="badge">CI</span><span class="meta"><span class="name">ADS Actions</span><span class="host">github · CI</span></span></a>
-        <a class="card" href="https://github.com/orgs/ideaSquared/packages"><span class="badge">PK</span><span class="meta"><span class="name">GHCR packages</span><span class="host">github · ghcr</span></span></a>
-        <a class="card" href="https://github.com/ParagonJenko/home-server"><span class="badge">HS</span><span class="meta"><span class="name">home-server</span><span class="host">github · repo</span></span></a>
+        <a class="card" href="https://github.com/ideaSquared"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/github.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GH</span></span><span class="meta"><span class="name">GitHub org</span><span class="host">github.com/ideaSquared</span></span></a>
+        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop/actions"><span class="badge badge-emoji"><span class="emo">⚙️</span><span class="ltr">CI</span></span><span class="meta"><span class="name">ADS Actions</span><span class="host">github · CI</span></span></a>
+        <a class="card" href="https://github.com/orgs/ideaSquared/packages"><span class="badge badge-emoji"><span class="emo">📦</span><span class="ltr">PK</span></span><span class="meta"><span class="name">GHCR packages</span><span class="host">github · ghcr</span></span></a>
+        <a class="card" href="https://github.com/ParagonJenko/home-server"><span class="badge badge-emoji"><span class="emo">🏠</span><span class="ltr">HS</span></span><span class="meta"><span class="name">home-server</span><span class="host">github · repo</span></span></a>
       </div>
     </div>
 
     <div class="group">
-      <p class="group-label">Cloud &amp; admin</p>
+      <p class="group-label">☁️ Cloud &amp; admin</p>
       <div class="grid">
-        <a class="card" href="https://dash.cloudflare.com/"><span class="badge">CF</span><span class="meta"><span class="name">Cloudflare</span><span class="host">dash.cloudflare.com</span></span></a>
-        <a class="card" href="https://mail.zoho.eu/zm/"><span class="badge">@</span><span class="meta"><span class="name">Zoho Mail</span><span class="host">mail.zoho.eu</span></span></a>
-        <a class="card" href="https://drive.google.com"><span class="badge">Dr</span><span class="meta"><span class="name">Google Drive</span><span class="host">drive.google.com</span></span></a>
+        <a class="card" href="https://dash.cloudflare.com/"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cloudflare.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>CF</span></span><span class="meta"><span class="name">Cloudflare</span><span class="host">dash.cloudflare.com</span></span></a>
+        <a class="card" href="https://mail.zoho.eu/zm/"><span class="badge badge-emoji"><span class="emo">✉️</span><span class="ltr">@</span></span><span class="meta"><span class="name">Zoho Mail</span><span class="host">mail.zoho.eu</span></span></a>
+        <a class="card" href="https://drive.google.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-drive.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Dr</span></span><span class="meta"><span class="name">Google Drive</span><span class="host">drive.google.com</span></span></a>
       </div>
     </div>
   </section>
