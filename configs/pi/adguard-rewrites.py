@@ -141,12 +141,20 @@ def main() -> None:
 
     drift = {nm: ip for nm, ip in desired.items() if existing.get(nm) != ip}
 
+    # AdGuard's per-client rate limit (default 20/s) must be OFF. Every probe on the Pi asks
+    # from 127.0.0.1, so the limit silently dropped lookups and probes failed at exactly 5s/10s
+    # (qBittorrent flapped 63 times an hour, Nov 2026). LAN-only resolver, so 0 is safe.
+    dns = api(base, "/control/dns_info", user, pw) or {}
+    ratelimit = dns.get("ratelimit")
+
     if args.check:
-        if drift or unresolved:
+        if ratelimit not in (0, None):
+            print(f"  DRIFT AdGuard rate limit is {ratelimit}/s — want 0 (probes will flap)")
+        if drift or unresolved or ratelimit not in (0, None):
             for nm, ip in sorted(drift.items()):
                 print(f"  DRIFT {nm} -> have {existing.get(nm)!r}, want {ip!r}")
             sys.exit(1)
-        print("check: all documented rewrites present and correct.")
+        print("check: all documented rewrites present and correct; rate limit off.")
         return
 
     for nm, ip in sorted(drift.items()):
@@ -156,6 +164,9 @@ def main() -> None:
         api(base, "/control/rewrite/add", user, pw, "POST", {"domain": nm, "answer": ip})
         print(f"  applied {nm} -> {ip}")
     print(f"apply: {len(drift)} rewrite(s) pushed, {len(desired) - len(drift)} already correct.")
+    if ratelimit not in (0, None):
+        api(base, "/control/dns_config", user, pw, "POST", {"ratelimit": 0})
+        print(f"  rate limit {ratelimit}/s -> 0 (off)")
 
 
 if __name__ == "__main__":
