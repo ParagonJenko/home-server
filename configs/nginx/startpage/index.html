@@ -32,6 +32,7 @@
   }
 
   *{box-sizing:border-box}
+  [hidden]{display:none !important}   /* the filter hides with the hidden attribute; display:flex on .card would override it */
   body{
     background:var(--bg); color:var(--fg); font-family:var(--font-body);
     line-height:1.5; margin:0;
@@ -87,6 +88,38 @@
   .name{display:block; font-weight:550; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .host{display:block; font-family:var(--font-mono); font-size:.68rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
+
+  /* collapsible groups */
+  details.group>summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:.4rem; user-select:none}
+  details.group>summary::-webkit-details-marker{display:none}
+  details.group>summary::after{content:"▾"; font-size:.8rem; color:var(--faint); transition:transform .15s}
+  details.group:not([open])>summary::after{transform:rotate(-90deg)}
+  details.group:not([open])>summary{margin-bottom:0}
+  /* venture matrix: one row per venture, columns Prod / Staging / Code / Socials */
+  .matrix{background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden}
+  .vhead,.vrow{display:grid; grid-template-columns:minmax(150px,1.1fr) 1.4fr 1.4fr 1.3fr 1.3fr; gap:.8rem; align-items:center; padding:.65rem .9rem}
+  .vhead{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); background:var(--surface-hi); border-bottom:1px solid var(--border)}
+  .vrow+.vrow{border-top:1px solid var(--border)}
+  .vrow:hover{background:color-mix(in srgb,var(--surface-hi) 60%,transparent)}
+  .vname{display:flex; align-items:center; gap:.6rem; min-width:0}
+  .vemo{width:2rem; height:2rem; border-radius:8px; display:grid; place-items:center; font-size:1.05rem; background:color-mix(in srgb,var(--idea) 16%,transparent); flex:0 0 auto}
+  .vtitle{display:block; font-weight:600; font-size:.92rem}
+  .vdom{display:block; font-family:var(--font-mono); font-size:.66rem; color:var(--muted)}
+  .cell{display:flex; flex-wrap:wrap; gap:.35rem; min-width:0}
+  .chip{font-size:.78rem; text-decoration:none; color:var(--fg); padding:.22rem .6rem; border-radius:999px; border:1px solid var(--border); background:var(--bg); display:inline-flex; align-items:center; gap:.35rem; transition:border-color .12s,background .12s}
+  .chip:hover{border-color:var(--idea); background:var(--surface-hi)}
+  .chip:focus-visible,.soc:focus-visible{outline:none; box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+  .chip.prod::before,.chip.stg::before{content:""; width:.42rem; height:.42rem; border-radius:50%}
+  .chip.prod::before{background:#3fb950} .chip.stg::before{background:#d29922}
+  .soc{width:1.9rem; height:1.9rem; border-radius:7px; display:grid; place-items:center; border:1px solid var(--border); background:var(--bg); text-decoration:none; color:var(--muted); font-size:.6rem; font-weight:600}
+  .soc:hover{border-color:var(--idea); background:var(--surface-hi)}
+  .soc img{width:1rem; height:1rem; object-fit:contain}
+  .none{color:var(--faint); font-size:.8rem}
+  @media (max-width:820px){
+    .vhead{display:none}
+    .vrow{grid-template-columns:1fr; gap:.45rem}
+    .cell::before{content:attr(data-col); font-family:var(--font-mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); width:4.6rem; flex:0 0 auto; align-self:center}
+  }
   .empty{color:var(--muted); font-size:.9rem; padding:1rem 0; display:none}
   footer{margin-top:1rem; color:var(--faint); font-size:.72rem; font-family:var(--font-mono)}
   @media (max-width:420px){ body{padding-block:1.6rem 2.4rem} .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} }
@@ -110,8 +143,8 @@
   <section class="zone home">
     <div class="zone-head"><span class="dot"></span><h2>Home server</h2><span class="rule"></span></div>
 
-    <div class="group">
-      <p class="group-label">🎬 Media</p>
+    <details class="group" open>
+      <summary class="group-label">🎬 Media</summary>
       <div class="grid">
         <a class="card" href="https://plex.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>P</span></span><span class="meta"><span class="name">Plex</span><span class="host">plex.home</span></span></a>
         <a class="card" href="https://jellyfin.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>J</span></span><span class="meta"><span class="name">Jellyfin</span><span class="host">jellyfin.home</span></span></a>
@@ -124,111 +157,91 @@
         <a class="card" href="http://media-pipeline.home.alexjenkinson.com:8265"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tdarr.png" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>T</span></span><span class="meta"><span class="name">Tdarr</span><span class="host">media-pipeline:8265</span></span></a>
         <a class="card" href="https://amp.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/amp.png" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>A</span></span><span class="meta"><span class="name">AMP (games)</span><span class="host">amp.home</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">🛠️ Personal projects</p>
+    <details class="group" open>
+      <summary class="group-label">🛠️ Personal projects</summary>
       <div class="grid">
         <a class="card" href="https://property.home.alexjenkinson.com"><span class="badge badge-emoji"><span class="emo">🏡</span><span class="ltr">PF</span></span><span class="meta"><span class="name">Property finder</span><span class="host">property.home</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">🏠 Home &amp; cameras</p>
+    <details class="group" open>
+      <summary class="group-label">🏠 Home &amp; cameras</summary>
       <div class="grid">
         <a class="card" href="http://homeassistant.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>HA</span></span><span class="meta"><span class="name">Home Assistant</span><span class="host">homeassistant.home</span></span></a>
         <a class="card" href="https://frigate.home.alexjenkinson.com"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/frigate.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>F</span></span><span class="meta"><span class="name">Frigate</span><span class="host">frigate.home</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">📊 Monitoring</p>
+    <details class="group" open>
+      <summary class="group-label">📊 Monitoring</summary>
       <div class="grid">
         <a class="card" href="http://pi.home.alexjenkinson.com:3000"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>G</span></span><span class="meta"><span class="name">Grafana</span><span class="host">pi:3000</span></span></a>
         <a class="card" href="http://pi.home.alexjenkinson.com:9090"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Pm</span></span><span class="meta"><span class="name">Prometheus</span><span class="host">pi:9090</span></span></a>
         <a class="card" href="http://pi.home.alexjenkinson.com:9093"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/alertmanager.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Am</span></span><span class="meta"><span class="name">Alertmanager</span><span class="host">pi:9093</span></span></a>
         <a class="card" href="http://pi.home.alexjenkinson.com:8081"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/adguard-home.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Ad</span></span><span class="meta"><span class="name">AdGuard</span><span class="host">pi:8081</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">🗄️ Proxmox &amp; backup</p>
+    <details class="group" open>
+      <summary class="group-label">🗄️ Proxmox &amp; backup</summary>
       <div class="grid">
         <a class="card" href="https://nuc1.home.alexjenkinson.com:8006"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>N1</span></span><span class="meta"><span class="name">Proxmox — nuc1</span><span class="host">nuc1:8006</span></span></a>
         <a class="card" href="https://nuc2.home.alexjenkinson.com:8006"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>N2</span></span><span class="meta"><span class="name">Proxmox — nuc2</span><span class="host">nuc2:8006</span></span></a>
         <a class="card" href="https://pbs.home.alexjenkinson.com:8007"><span class="badge badge-emoji"><span class="emo">💾</span><span class="ltr">PB</span></span><span class="meta"><span class="name">Backup (PBS)</span><span class="host">pbs:8007</span></span></a>
       </div>
-    </div>
+    </details>
   </section>
 
   <section class="zone idea">
     <div class="zone-head"><span class="dot"></span><h2>ideaSquared</h2><span class="rule"></span></div>
 
-    <div class="group">
-      <p class="group-label">💡 ideaSquared studio</p>
-      <div class="grid">
-        <a class="card" href="https://ideasquared.co.uk"><span class="badge badge-emoji"><span class="emo">💡</span><span class="ltr">i2</span></span><span class="meta"><span class="name">Website</span><span class="host">ideasquared.co.uk</span></span></a>
-        <a class="card" href="https://staging.ideasquared.co.uk"><span class="badge badge-emoji"><span class="emo">🧪</span><span class="ltr">i2</span></span><span class="meta"><span class="name">Staging</span><span class="host">staging.ideasquared.co.uk</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/ideasquared-website"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/github.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GH</span></span><span class="meta"><span class="name">Repo</span><span class="host">ideasquared-website</span></span></a>
-        <a class="card" href="https://www.tiktok.com/@ideasquared2"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tiktok.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>TT</span></span><span class="meta"><span class="name">TikTok</span><span class="host">@ideasquared2</span></span></a>
-        <a class="card" href="https://www.instagram.com/ideasquared2/"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>IG</span></span><span class="meta"><span class="name">Instagram</span><span class="host">@ideasquared2</span></span></a>
-        <a class="card" href="https://x.com/ideasquared"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>X</span></span><span class="meta"><span class="name">X</span><span class="host">@ideasquared</span></span></a>
-        <a class="card" href="https://www.linkedin.com/company/ideasquared"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>in</span></span><span class="meta"><span class="name">LinkedIn</span><span class="host">@ideasquared</span></span></a>
-        <a class="card" href="https://www.facebook.com/ideasquared"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>FB</span></span><span class="meta"><span class="name">Facebook</span><span class="host">@ideasquared</span></span></a>
+    <details class="group" open>
+      <summary class="group-label">🚀 Ventures</summary>
+      <div class="matrix">
+        <div class="vhead"><span></span><span>🟢 Prod</span><span>🧪 Staging</span><span>💻 Code</span><span>📣 Socials</span></div>
+        <div class="vrow">
+          <div class="vname"><span class="vemo">💡</span><span><span class="vtitle">ideaSquared</span><span class="vdom">ideasquared.co.uk</span></span></div>
+          <div class="cell" data-col="Prod"><a class="chip prod" href="https://ideasquared.co.uk" data-q="ideasquared ideasquared.co.uk prod website https://ideasquared.co.uk">Website</a></div>
+          <div class="cell" data-col="Staging"><a class="chip stg" href="https://staging.ideasquared.co.uk" data-q="ideasquared ideasquared.co.uk staging website https://staging.ideasquared.co.uk">Website</a></div>
+          <div class="cell" data-col="Code"><a class="chip " href="https://github.com/ideaSquared/ideasquared-website" data-q="ideasquared ideasquared.co.uk code repo https://github.com/ideasquared/ideasquared-website">Repo</a><a class="chip " href="https://github.com/ideaSquared/ideasquared-website/actions" data-q="ideasquared ideasquared.co.uk code actions https://github.com/ideasquared/ideasquared-website/actions">Actions</a></div>
+          <div class="cell socs" data-col="Socials"><a class="soc" href="https://www.tiktok.com/@ideasquared2" title="TikTok · @ideasquared2" aria-label="ideaSquared TikTok @ideasquared2" data-q="ideasquared tiktok @ideasquared2"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tiktok.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>TT</span></a><a class="soc" href="https://www.instagram.com/ideasquared2/" title="Instagram · @ideasquared2" aria-label="ideaSquared Instagram @ideasquared2" data-q="ideasquared instagram @ideasquared2"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>IG</span></a><a class="soc" href="https://x.com/ideasquared" title="X · @ideasquared" aria-label="ideaSquared X @ideasquared" data-q="ideasquared x @ideasquared"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>X</span></a><a class="soc" href="https://www.linkedin.com/company/ideasquared" title="LinkedIn · ideasquared" aria-label="ideaSquared LinkedIn ideasquared" data-q="ideasquared linkedin ideasquared"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>in</span></a><a class="soc" href="https://www.facebook.com/ideasquared" title="Facebook · ideasquared" aria-label="ideaSquared Facebook ideasquared" data-q="ideasquared facebook ideasquared"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>FB</span></a></div>
+        </div>
+        <div class="vrow">
+          <div class="vname"><span class="vemo">🐾</span><span><span class="vtitle">AdoptDontShop</span><span class="vdom">adoptdontshop.app</span></span></div>
+          <div class="cell" data-col="Prod"><a class="chip prod" href="https://adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app prod site https://adoptdontshop.app">Site</a><a class="chip prod" href="https://rescue.adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app prod rescue https://rescue.adoptdontshop.app">Rescue</a><a class="chip prod" href="https://admin.adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app prod admin https://admin.adoptdontshop.app">Admin</a></div>
+          <div class="cell" data-col="Staging"><a class="chip stg" href="https://staging.adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app staging site https://staging.adoptdontshop.app">Site</a><a class="chip stg" href="https://staging-rescue.adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app staging rescue https://staging-rescue.adoptdontshop.app">Rescue</a><a class="chip stg" href="https://staging-admin.adoptdontshop.app" data-q="adoptdontshop adoptdontshop.app staging admin https://staging-admin.adoptdontshop.app">Admin</a></div>
+          <div class="cell" data-col="Code"><a class="chip " href="https://github.com/ideaSquared/adopt-dont-shop" data-q="adoptdontshop adoptdontshop.app code repo https://github.com/ideasquared/adopt-dont-shop">Repo</a><a class="chip " href="https://github.com/ideaSquared/adopt-dont-shop/actions" data-q="adoptdontshop adoptdontshop.app code actions https://github.com/ideasquared/adopt-dont-shop/actions">Actions</a><a class="chip " href="https://www.servercontrolpanel.de/scp-ui/servers/976874/screen" data-q="adoptdontshop adoptdontshop.app code vps https://www.servercontrolpanel.de/scp-ui/servers/976874/screen">VPS</a></div>
+          <div class="cell socs" data-col="Socials"><a class="soc" href="https://www.instagram.com/adopt_dont_shop_app/" title="Instagram · @adopt_dont_shop_app" aria-label="AdoptDontShop Instagram @adopt_dont_shop_app" data-q="adoptdontshop instagram @adopt_dont_shop_app"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>IG</span></a><a class="soc" href="https://x.com/AdoptDontShopAp" title="X · @AdoptDontShopAp" aria-label="AdoptDontShop X @AdoptDontShopAp" data-q="adoptdontshop x @adoptdontshopap"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>X</span></a><a class="soc" href="https://www.linkedin.com/showcase/adoptdontshopapp" title="LinkedIn · adoptdontshopapp" aria-label="AdoptDontShop LinkedIn adoptdontshopapp" data-q="adoptdontshop linkedin adoptdontshopapp"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>in</span></a><a class="soc" href="https://www.facebook.com/profile.php?id=61558200470900" title="Facebook · Adopt Dont Shop" aria-label="AdoptDontShop Facebook Adopt Dont Shop" data-q="adoptdontshop facebook adopt dont shop"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>FB</span></a></div>
+        </div>
+        <div class="vrow">
+          <div class="vname"><span class="vemo">🎨</span><span><span class="vtitle">CreatrGrid</span><span class="vdom">creatrgrid.com</span></span></div>
+          <div class="cell" data-col="Prod"><a class="chip prod" href="https://creatrgrid.com" data-q="creatrgrid creatrgrid.com prod site https://creatrgrid.com">Site</a></div>
+          <div class="cell" data-col="Staging"><a class="chip stg" href="https://staging.creatrgrid.com" data-q="creatrgrid creatrgrid.com staging site https://staging.creatrgrid.com">Site</a></div>
+          <div class="cell" data-col="Code"><a class="chip " href="https://github.com/ideaSquared/creatrgrid" data-q="creatrgrid creatrgrid.com code repo https://github.com/ideasquared/creatrgrid">Repo</a><a class="chip " href="https://github.com/ideaSquared/creatrgrid/actions" data-q="creatrgrid creatrgrid.com code actions https://github.com/ideasquared/creatrgrid/actions">Actions</a></div>
+          <div class="cell socs" data-col="Socials"><a class="soc" href="https://www.tiktok.com/@creatrgrid" title="TikTok · @creatrgrid" aria-label="CreatrGrid TikTok @creatrgrid" data-q="creatrgrid tiktok @creatrgrid"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tiktok.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>TT</span></a><a class="soc" href="https://www.instagram.com/creatr_grid/" title="Instagram · @creatr_grid" aria-label="CreatrGrid Instagram @creatr_grid" data-q="creatrgrid instagram @creatr_grid"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>IG</span></a><a class="soc" href="https://x.com/CreatrGrid" title="X · @CreatrGrid" aria-label="CreatrGrid X @CreatrGrid" data-q="creatrgrid x @creatrgrid"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>X</span></a><a class="soc" href="https://www.linkedin.com/showcase/creatrgrid" title="LinkedIn · creatrgrid" aria-label="CreatrGrid LinkedIn creatrgrid" data-q="creatrgrid linkedin creatrgrid"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>in</span></a><a class="soc" href="https://www.facebook.com/profile.php?id=61597259780524" title="Facebook · creatrgrid" aria-label="CreatrGrid Facebook creatrgrid" data-q="creatrgrid facebook creatrgrid"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>FB</span></a></div>
+        </div>
+        <div class="vrow">
+          <div class="vname"><span class="vemo">🍿</span><span><span class="vtitle">Pairflix</span><span class="vdom">parked</span></span></div>
+          <div class="cell" data-col="Prod"><span class="none">—</span></div>
+          <div class="cell" data-col="Staging"><span class="none">—</span></div>
+          <div class="cell" data-col="Code"><a class="chip " href="https://github.com/ideaSquared/pairflix" data-q="pairflix parked code repo https://github.com/ideasquared/pairflix">Repo</a></div>
+          <div class="cell socs" data-col="Socials"><span class="none">—</span></div>
+        </div>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">🐾 AdoptDontShop</p>
-      <div class="grid">
-        <a class="card" href="https://adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🐾</span><span class="ltr">ADS</span></span><span class="meta"><span class="name">Site</span><span class="host">adoptdontshop.app</span></span></a>
-        <a class="card" href="https://rescue.adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🏥</span><span class="ltr">R</span></span><span class="meta"><span class="name">Rescue</span><span class="host">rescue.adoptdontshop.app</span></span></a>
-        <a class="card" href="https://admin.adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🛡️</span><span class="ltr">A</span></span><span class="meta"><span class="name">Admin</span><span class="host">admin.adoptdontshop.app</span></span></a>
-        <a class="card" href="https://staging.adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🧪</span><span class="ltr">ADS</span></span><span class="meta"><span class="name">Site · staging</span><span class="host">staging.adoptdontshop.app</span></span></a>
-        <a class="card" href="https://staging-rescue.adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🧪</span><span class="ltr">R</span></span><span class="meta"><span class="name">Rescue · staging</span><span class="host">staging-rescue.adoptdontshop.app</span></span></a>
-        <a class="card" href="https://staging-admin.adoptdontshop.app"><span class="badge badge-emoji"><span class="emo">🧪</span><span class="ltr">A</span></span><span class="meta"><span class="name">Admin · staging</span><span class="host">staging-admin.adoptdontshop.app</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/github.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GH</span></span><span class="meta"><span class="name">Repo</span><span class="host">adopt-dont-shop</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/adopt-dont-shop/actions"><span class="badge badge-emoji"><span class="emo">⚙️</span><span class="ltr">CI</span></span><span class="meta"><span class="name">Actions</span><span class="host">deploys + CI</span></span></a>
-        <a class="card" href="https://www.servercontrolpanel.de/scp-ui/servers/976874/screen"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">VPS</span></span><span class="meta"><span class="name">VPS</span><span class="host">servercontrolpanel.de</span></span></a>
-        <a class="card" href="https://www.instagram.com/adopt_dont_shop_app/"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>IG</span></span><span class="meta"><span class="name">Instagram</span><span class="host">@adopt_dont_shop_app</span></span></a>
-        <a class="card" href="https://x.com/AdoptDontShopAp"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>X</span></span><span class="meta"><span class="name">X</span><span class="host">@AdoptDontShopAp</span></span></a>
-        <a class="card" href="https://www.linkedin.com/showcase/adoptdontshopapp"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>in</span></span><span class="meta"><span class="name">LinkedIn</span><span class="host">@adoptdontshopapp</span></span></a>
-        <a class="card" href="https://www.facebook.com/profile.php?id=61558200470900"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>FB</span></span><span class="meta"><span class="name">Facebook</span><span class="host">Adopt Dont Shop</span></span></a>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="group-label">🎨 CreatrGrid</p>
-      <div class="grid">
-        <a class="card" href="https://creatrgrid.com"><span class="badge badge-emoji"><span class="emo">🎨</span><span class="ltr">CG</span></span><span class="meta"><span class="name">Site</span><span class="host">creatrgrid.com</span></span></a>
-        <a class="card" href="https://staging.creatrgrid.com"><span class="badge badge-emoji"><span class="emo">🧪</span><span class="ltr">CG</span></span><span class="meta"><span class="name">Staging</span><span class="host">staging.creatrgrid.com</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/creatrgrid"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/github.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GH</span></span><span class="meta"><span class="name">Repo</span><span class="host">creatrgrid</span></span></a>
-        <a class="card" href="https://github.com/ideaSquared/creatrgrid/actions"><span class="badge badge-emoji"><span class="emo">⚙️</span><span class="ltr">CI</span></span><span class="meta"><span class="name">Actions</span><span class="host">deploys + CI</span></span></a>
-        <a class="card" href="https://www.tiktok.com/@creatrgrid"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tiktok.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>TT</span></span><span class="meta"><span class="name">TikTok</span><span class="host">@creatrgrid</span></span></a>
-        <a class="card" href="https://www.instagram.com/creatr_grid/"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/instagram.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>IG</span></span><span class="meta"><span class="name">Instagram</span><span class="host">@creatr_grid</span></span></a>
-        <a class="card" href="https://x.com/CreatrGrid"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/x.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>X</span></span><span class="meta"><span class="name">X</span><span class="host">@CreatrGrid</span></span></a>
-        <a class="card" href="https://www.linkedin.com/showcase/creatrgrid"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linkedin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>in</span></span><span class="meta"><span class="name">LinkedIn</span><span class="host">@creatrgrid</span></span></a>
-        <a class="card" href="https://www.facebook.com/profile.php?id=61597259780524"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/facebook.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>FB</span></span><span class="meta"><span class="name">Facebook</span><span class="host">@creatrgrid</span></span></a>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="group-label">🍿 Pairflix (parked)</p>
-      <div class="grid">
-        <a class="card" href="https://github.com/ideaSquared/pairflix"><span class="badge badge-emoji"><span class="emo">🍿</span><span class="ltr">PF</span></span><span class="meta"><span class="name">Repo</span><span class="host">pairflix</span></span></a>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="group-label">📣 Marketing</p>
+    <details class="group" open>
+      <summary class="group-label">📣 Marketing</summary>
       <div class="grid">
         <a class="card" href="https://docs.google.com/spreadsheets/d/1h9wiQQ6KPGp1JWuEuILJrpD_6wMvyEmF3_OivEnblsI/edit?gid=2002#gid=2002"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-sheets.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GS</span></span><span class="meta"><span class="name">Social posting</span><span class="host">the sheet with everything</span></span></a>
         <a class="card" href="https://docs.google.com/spreadsheets/d/1FcItBSRRVzGjH7kIyJyYUVgLa4xWspX8Hec7v_YrsAo/edit?gid=0#gid=0"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-sheets.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>GS</span></span><span class="meta"><span class="name">Social profiles</span><span class="host">every account + bios</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">🧰 Studio tooling</p>
+    <details class="group" open>
+      <summary class="group-label">🧰 Studio tooling</summary>
       <div class="grid">
         <a class="card" href="https://github.com/ideaSquared/shipper"><span class="badge badge-emoji"><span class="emo">🚢</span><span class="ltr">SH</span></span><span class="meta"><span class="name">Shipper</span><span class="host">deploy tooling</span></span></a>
         <a class="card" href="https://github.com/ideaSquared/eng"><span class="badge badge-emoji"><span class="emo">🧑‍💻</span><span class="ltr">eng</span></span><span class="meta"><span class="name">eng</span><span class="host">dev machine setup</span></span></a>
@@ -238,10 +251,10 @@
         <a class="card" href="https://github.com/orgs/ideaSquared/packages"><span class="badge badge-emoji"><span class="emo">📦</span><span class="ltr">GHCR</span></span><span class="meta"><span class="name">GHCR</span><span class="host">ghcr.io/ideasquared</span></span></a>
         <a class="card" href="https://github.com/ParagonJenko/home-server"><span class="badge badge-emoji"><span class="emo">🏠</span><span class="ltr">HS</span></span><span class="meta"><span class="name">home-server</span><span class="host">ParagonJenko/home-server</span></span></a>
       </div>
-    </div>
+    </details>
 
-    <div class="group">
-      <p class="group-label">☁️ Business &amp; admin</p>
+    <details class="group" open>
+      <summary class="group-label">☁️ Business &amp; admin</summary>
       <div class="grid">
         <a class="card" href="https://dash.cloudflare.com/"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cloudflare.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>CF</span></span><span class="meta"><span class="name">Cloudflare</span><span class="host">dash.cloudflare.com</span></span></a>
         <a class="card" href="https://mail.zoho.eu/zm/"><span class="badge badge-emoji"><span class="emo">✉️</span><span class="ltr">Z</span></span><span class="meta"><span class="name">Zoho Mail</span><span class="host">mail.zoho.eu</span></span></a>
@@ -249,8 +262,7 @@
         <a class="card" href="https://linear.app"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linear.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>L</span></span><span class="meta"><span class="name">Linear</span><span class="host">linear.app</span></span></a>
         <a class="card" href="https://discord.com/app"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/discord.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>D</span></span><span class="meta"><span class="name">Discord</span><span class="host">discord.com</span></span></a>
       </div>
-    </div>
-
+    </details>
   </section>
 
   <p class="empty" id="empty">No services match that filter.</p>
@@ -271,24 +283,49 @@
   }
   tick(); setInterval(tick, 10000);
 
-  // Live filter — hide non-matching cards and any group/zone left empty; Enter opens top match
+  // Live filter — cards, venture chips and social icons; hides empty rows/groups/zones; Enter opens top match
   var input = document.getElementById('filter'),
-      cards = Array.prototype.slice.call(document.querySelectorAll('.card')),
+      links = Array.prototype.slice.call(document.querySelectorAll('.card, .chip, .soc')),
+      rows = Array.prototype.slice.call(document.querySelectorAll('.vrow')),
       groups = Array.prototype.slice.call(document.querySelectorAll('.group')),
       zones = Array.prototype.slice.call(document.querySelectorAll('.zone')),
       empty = document.getElementById('empty');
-  cards.forEach(function(c){ c.dataset.search = c.textContent.toLowerCase().replace(/\s+/g,' ').trim(); });
+  links.forEach(function(c){ c.dataset.search = (c.dataset.q || c.textContent).toLowerCase().replace(/\s+/g,' ').trim(); });
 
+  // Remember which groups you collapsed (per browser; storage can be unavailable, so guard it)
+  function load(){ try { return JSON.parse(localStorage.getItem('startpage.closed') || '[]'); } catch(e){ return []; } }
+  function save(v){ try { localStorage.setItem('startpage.closed', JSON.stringify(v)); } catch(e){} }
+  var closedGroups = load(), filtering = false;
+  groups.forEach(function(g){
+    var key = g.querySelector('summary').textContent.trim();
+    if(closedGroups.indexOf(key) !== -1) g.open = false;
+    g.addEventListener('toggle', function(){
+      if(filtering) return;
+      var c = load().filter(function(k){ return k !== key; });
+      if(!g.open) c.push(key);
+      save(c);
+    });
+  });
+
+  function vis(el, sel){ return !!el.querySelector(sel.split(',').map(function(x){ return x.trim() + ':not([hidden])'; }).join(', ')); }
   function apply(){
     var q = input.value.toLowerCase().trim(), any = false;
-    cards.forEach(function(c){ var m = !q || c.dataset.search.indexOf(q) !== -1; c.hidden = !m; if(m) any = true; });
-    groups.forEach(function(g){ g.hidden = !g.querySelector('.card:not([hidden])'); });
-    zones.forEach(function(z){ z.hidden = !z.querySelector('.card:not([hidden])'); });
+    filtering = true;
+    links.forEach(function(c){ var m = !q || c.dataset.search.indexOf(q) !== -1; c.hidden = !m; if(m) any = true; });
+    rows.forEach(function(r){ r.hidden = !vis(r, '.chip, .soc'); });
+    groups.forEach(function(g){
+      var has = vis(g, '.card, .chip, .soc');
+      g.hidden = !has;
+      if(q && has) g.open = true;
+      if(!q){ var key = g.querySelector('summary').textContent.trim(); g.open = load().indexOf(key) === -1; }
+    });
+    zones.forEach(function(z){ z.hidden = !vis(z, '.card, .chip, .soc'); });
     empty.style.display = any ? 'none' : 'block';
+    setTimeout(function(){ filtering = false; }, 0);
   }
   input.addEventListener('input', apply);
   input.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ var first = cards.find(function(c){ return !c.hidden; }); if(first) window.open(first.href, '_blank'); }
+    if(e.key === 'Enter'){ var first = links.find(function(c){ return !c.hidden; }); if(first) window.open(first.href, '_blank'); }
     if(e.key === 'Escape'){ input.value = ''; apply(); }
   });
   // "/" focuses the filter from anywhere
