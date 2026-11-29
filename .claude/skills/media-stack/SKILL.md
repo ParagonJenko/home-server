@@ -1,17 +1,19 @@
 ---
 name: media-stack
 description: >-
-  Maintaining the media pipeline — qBittorrent, Sonarr, Radarr, Bazarr, Prowlarr, Plex, plus Tdarr,
-  Maintainerr, Recyclarr, decluttarr, qbit_manage and subtitle generation (Whisper). Use for anything
-  about the *arr stack, torrents, subtitles, transcoding, or library cleanup (all in LXC 210 on nuc1).
+  Maintaining the media pipeline — qBittorrent, Sonarr, Radarr, Bazarr, Prowlarr, plus Tdarr,
+  Maintainerr, Recyclarr, decluttarr, qbit_manage and subtitle generation (Whisper) — and the two media
+  servers, Plex (LXC 220) and Jellyfin (LXC 221). Use for anything about the *arr stack, torrents,
+  subtitles, transcoding, library cleanup, or Plex/Jellyfin.
 ---
 
 # Maintaining the media stack
 
-Everything but Plex (LXC 220) runs as Docker inside **LXC 210** (`media-pipeline`, `192.168.1.21`) on
-nuc1, defined by `configs/media-pipeline/docker-compose.yaml`. Front names in `services.md`; URLs in
-`quick-reference.md`. The Arrs reach each other by Docker **service name** on the compose network, not
-via Pi DNS.
+The downloaders + Arrs run as Docker inside **LXC 210** (`media-pipeline`, `192.168.1.21`) on nuc1,
+defined by `configs/media-pipeline/docker-compose.yaml`. The two **media servers are their own LXCs on
+nuc1**: **Plex** (LXC 220, `192.168.1.22`) and **Jellyfin** (LXC 221, `192.168.1.26`). Front names in
+`services.md`; URLs in `quick-reference.md`. The Arrs reach each other by Docker **service name** on the
+compose network, not via Pi DNS.
 
 ## Config is code: `arr-setup.py`
 
@@ -51,6 +53,23 @@ Quality profiles are owned by **Recyclarr** (`recyclarr.yml`), not `arr-setup.py
   reconstructable). `maintainerr-seed-rules.py` seeds rules; `gather-keeper-creds.sh` for the bot.
 - **decluttarr** (`decluttarr.config.yaml`) — clears stalled/failed downloads.
 - **qbit_manage** (`qbit_manage.config.yml`) — qBittorrent housekeeping; `set-qbit-pass.sh` sets its pass.
+
+## The media servers: Plex (220) + Jellyfin (221)
+
+Two media servers run side by side on nuc1, both reading the **same library paths read-only** — the plan
+is to switch over to Jellyfin, then retire Plex once it's proven.
+
+- **Plex** — LXC 220 (`192.168.1.22`), front `plex.home.alexjenkinson.com`. Hardware transcoding needs a
+  Plex Pass. Build: `configs/lxc/plex.sh`; compose in `configs/plex/`.
+- **Jellyfin** — LXC 221 (`192.168.1.26`), front `jellyfin.home.alexjenkinson.com` → backend
+  `jellyfin-lxc.home.alexjenkinson.com:8096`. **Intel Quick Sync** hardware transcoding, free (needs
+  `/dev/dri/renderD128` passed through). Build: run `configs/lxc/jellyfin.sh` as root on nuc1 (CTID 221,
+  32G root under `/opt/jellyfin`), then `python3 configs/jellyfin/setup-jellyfin.py --apply` to configure
+  libraries/users over the API. Health check: `configs/jellyfin/verify-jellyfin.sh`. Compose +
+  setup + verify live in `configs/jellyfin/`.
+
+Both are proxied via nginx (front names in `services.md`); addresses in `network.md`. Because the library
+mounts are read-only, neither server can write to the media — imports stay the Arrs' job.
 
 ## Storage behaviour at "full" (R7)
 
