@@ -34,5 +34,5 @@ nohardlinks:
   tv-sonarr:
   movies-radarr:
 
-tracker:
-cat_change:
+tracker: {}       # empty is fine, but must be a mapping — a bare null makes v4 crash on .items()
+cat_change: {}
