@@ -36,6 +36,9 @@ Order: **NUC-1 → Pi (DNS) → NUC-2 → Pi (monitoring)**. The scripts tell yo
 ## Layout
 
 ```
+CLAUDE.md         Guidance for Claude / AI sessions working on this repo — read first
+.claude/skills/   Task skills: home-assistant, proxmox-lxc, media-stack, networking-dns,
+                  monitoring-backups, repo-workflow
 docs/runbook.html The interactive step-by-step runbook (snapshot of the published page)
 rules.md          The guardrails — statement / why / how-to-verify, R1–R27
 network.md        Addressing plan, address register (MAC/IP), DNS rewrite groups
