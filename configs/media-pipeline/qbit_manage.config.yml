@@ -45,7 +45,7 @@ share_limits:
       - noHL
     min_seeding_time: 3d        # never touch anything seeded < 3d (protects recent grabs / pending imports)
     max_seeding_time: 7d        # once seeded >= 7d it's eligible for removal
-    max_ratio: -1               # time-based only
+    max_ratio: 1.0              # v4 requires > 0 when min_seeding_time is set; removal still triggers at max_seeding_time (7d) too
     cleanup: true               # remove torrent + delete its data
     resume_torrent_after_change: false
   default:
