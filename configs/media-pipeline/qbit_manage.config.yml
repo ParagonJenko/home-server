@@ -10,7 +10,7 @@ commands:
   recheck: true
   cat_update: true
   tag_update: true
-  rem_unregistered: 0          # don't auto-remove unregistered torrents yet
+  rem_unregistered: false      # don't auto-remove unregistered torrents yet (v4: bool, not 0/1/2)
   rem_orphaned: false          # don't auto-remove orphaned files yet
   tag_nohardlinks: true        # tag torrents whose data is no longer hardlinked
   share_limits: false
