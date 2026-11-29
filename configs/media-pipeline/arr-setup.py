@@ -189,8 +189,20 @@ def ensure_hardlinks(base, key, apply):
 
 def ensure_qbit(base, key, category, env, apply):
     clients = http("GET", f"{base}/api/v3/downloadclient", key)
-    if any(c.get("implementation") == "QBittorrent" for c in clients):
-        print("    qBittorrent client: present")
+    existing = next((c for c in clients if c.get("implementation") == "QBittorrent"), None)
+    if existing:
+        # We don't seed: remove each torrent once it's imported so nothing lingers as an orphan
+        # (an unremoved paused torrent whose library copy later gets deleted is how the pool filled).
+        if existing.get("removeCompletedDownloads") and existing.get("removeFailedDownloads"):
+            print("    qBittorrent client: present (remove-after-import on)")
+            return
+        if not apply:
+            print("    qBittorrent client: present — WOULD enable remove-after-import")
+            return
+        existing["removeCompletedDownloads"] = True
+        existing["removeFailedDownloads"] = True
+        http("PUT", f"{base}/api/v3/downloadclient/{existing['id']}", key, existing)
+        print("    qBittorrent client: remove-after-import enabled")
         return
     if not apply:
         print(f"    qBittorrent client (category={category}): WOULD add")
@@ -199,6 +211,8 @@ def ensure_qbit(base, key, category, env, apply):
     tmpl = next(s for s in schema if s.get("implementation") == "QBittorrent")
     tmpl["name"] = "qBittorrent"
     tmpl["enable"] = True
+    tmpl["removeCompletedDownloads"] = True   # don't seed: drop the torrent after import
+    tmpl["removeFailedDownloads"] = True
     for f in tmpl.get("fields", []):
         n = f.get("name", "").lower()
         if n == "host":
@@ -257,15 +271,17 @@ def configure_qbittorrent(env, apply):
          "dont_count_slow_torrents": False,   # was true -> the active limit was bypassed by idle seeders
          "max_connec": 200, "max_connec_per_torrent": 100,
          "max_uploads": 8, "max_uploads_per_torrent": 4,
-         "max_ratio_enabled": True, "max_ratio": 2.0, "max_ratio_act": 0,     # 0 = pause at ratio 2
-         "max_seeding_time_enabled": True, "max_seeding_time": 20160})})      # ...or after 14 days
+         # Don't seed: short goal so a torrent is "done" ~1h after grab, then the Arrs' remove-
+         # after-import drops it. Keeps the library hardlink; nothing lingers to orphan the pool.
+         "max_ratio_enabled": True, "max_ratio": 2.0, "max_ratio_act": 0,     # 0 = pause (the Arr removes)
+         "max_seeding_time_enabled": True, "max_seeding_time": 60})})         # ...pause after 1h seeding
     for cat, path in cats.items():
         # createCategory is idempotent-ish; editCategory fixes the path if it already exists
         try:
             post("/api/v2/torrents/createCategory", {"category": cat, "savePath": path})
         except urllib.error.HTTPError:
             post("/api/v2/torrents/editCategory", {"category": cat, "savePath": path})
-    print(f"    qBittorrent: ATM on, save path /data/torrents, seeding caps (3 active, ratio 2 / 14d), "
+    print(f"    qBittorrent: ATM on, save path /data/torrents, seeding caps (3 active, ratio 2 / 1h), "
           f"categories {', '.join(cats)}")
 
 
