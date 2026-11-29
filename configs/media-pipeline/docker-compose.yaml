@@ -45,7 +45,7 @@ services:
   # `small` is the CPU sweet spot; drop to `base` if the NUC struggles alongside Tdarr/the Arrs,
   # raise to `medium` for quality if you can wait. faster_whisper (int8) is the quick CPU engine.
   whisper:
-    image: onerahmet/openai-whisper-asr-webservice:latest   # ENTER: pin a version tag
+    image: onerahmet/openai-whisper-asr-webservice@sha256:f68b19f7a3e1ef156dd1a8ca8b4029f4614cd6a7bb8f199362bdf6dd5db99b03  # v2.0.0 — pinned by digest (was :latest)
     environment:
       ASR_ENGINE: "faster_whisper"
       ASR_MODEL: "small"
