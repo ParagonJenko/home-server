@@ -18,6 +18,10 @@ pause "Fill test (B3) runs a while — start it when ready: ./configs/mergerfs/f
 
 run ./configs/lxc/stage-c-template.sh              # C: Debian LXC template
 
+# H2 (host metrics): node_exporter + SMART/thin-pool collectors, so DiskUsageHigh /
+# ThinPoolMetadataHigh / Smart* alerts actually have data from this host (:9100).
+run ./configs/monitoring/install-node-exporter.sh
+
 echo
 echo ">> The media stack (E) needs DNS. If you haven't run ./bootstrap-pi.sh yet, do it now."
 confirm "Is the Pi's DNS up (Stage D done)?" || { echo "Run ./bootstrap-pi.sh, then re-run me."; exit 0; }

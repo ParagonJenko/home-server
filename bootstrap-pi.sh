@@ -23,6 +23,6 @@ confirm "Are NUC-1 and NUC-2 built (media + Frigate running)?" || { echo "Come b
 
 echo "--- Stage H: monitoring & alerting ---"
 run bash -c 'cd configs/pi && docker compose up -d'   # H1: full stack
-pause "On BOTH NUCs: install node_exporter + thin-pool/SMART exporters (H2/J3)."
+pause "On BOTH NUCs (H2, if not already done by bootstrap-nuc*.sh): ./configs/monitoring/install-node-exporter.sh — without it the NUC node targets stay DOWN and DiskUsageHigh/ThinPoolMetadataHigh/Smart* can't fire."
 run bash -c 'cd configs/pi && docker compose exec alertmanager amtool alert add alertname=TestAlert severity=warning instance=pi --alertmanager.url=http://localhost:9093'
 echo "=== Pi done. Check the alert reached Discord. ==="

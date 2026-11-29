@@ -14,6 +14,9 @@ echo "--- Stage F: host base ---"
 run ./configs/lxc/stage-a-host-setup.sh            # repos, tools, MCP token
 pause "Copy the printed API token into your MCP config + vault."
 run ./configs/lxc/stage-c-template.sh              # template (per-host)
+# H2 (host metrics): node_exporter + SMART/thin-pool collectors so the disk/thinpool/SMART
+# alerts have data from NUC-2 (:9100), same as NUC-1.
+run ./configs/monitoring/install-node-exporter.sh
 echo "Point NUC-2's resolver at the Pi so pbs.home.alexjenkinson.com resolves (Stage H3 does this on the router)."
 
 echo "--- Stage G: Frigate + PBS ---"

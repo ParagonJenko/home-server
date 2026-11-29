@@ -13,6 +13,12 @@ description: >-
 - **Prometheus** `:9090`, **Grafana** `:3000`, **Alertmanager** `:9093`, **blackbox_exporter** `:9115`;
   **node_exporter** `:9100` on the Pi + both NUCs. Configs in `configs/pi/` (compose) and
   `configs/monitoring/` (alert rules, host exporters: thin-pool, SMART).
+- **On the NUCs, node_exporter + the SMART/thin-pool textfile collectors are installed by
+  `configs/monitoring/install-node-exporter.sh`** (Stage H2; `bootstrap-nuc*.sh` run it). The Pi scrapes
+  `nuc1/nuc2:9100`. Until that script has run on a host, that host's `node_*`, `smartmon_*` and
+  `lvm_thinpool_*` series don't exist, so `DiskUsageHigh` / `ThinPoolMetadataHigh` / `Smart*` have a
+  target but no data and **cannot fire** (a `ProbeFailed`/`up==0` is the only hint). This blind spot let
+  the media pool fill silently on 2026-11-29 — see `runbooks/media-pool-full.md`.
 - HA both exports to Prometheus (`configs/homeassistant/prometheus-snippet.yaml`) and reads infra metrics
   back via REST sensors (`configs/homeassistant/packages/prometheus_bridge.yaml`, deployed with
   `ha-config.sh deploy-prometheus-bridge`) so HA can push phone alerts on host/disk/service state.
@@ -57,3 +63,7 @@ over SSH; change the repo definition and redeploy.
 - Don't "fix" a near-full alert by raising a cap past the device-minus-headroom budget — that reintroduces
   the one real failure (filesystem abort at 100%). Free space or add a disk (R1) instead.
 - USB/DAS SMART needs `-d sat` or it reports nothing.
+- **A correct alert rule on a down/absent exporter is silent, not safe.** When something "should have
+  alerted" but didn't, check Prometheus → Status → Targets first: a `job=node` instance DOWN means that
+  host's node_exporter isn't running (`install-node-exporter.sh`), and every per-host alert for it is a
+  no-op until it's back.
