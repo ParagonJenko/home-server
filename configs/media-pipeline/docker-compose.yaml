@@ -83,7 +83,7 @@ services:
     mem_limit: 256m
     restart: unless-stopped
   qbit_manage:
-    image: ghcr.io/stuffanthings/qbit_manage:4.15.0  # pinned: :latest drifted to v4 and broke the old config schema
+    image: ghcr.io/stuffanthings/qbit_manage:v4.14.0  # pinned: :latest drifted to v4 and broke the old config schema (this is the current :latest; app reports 4.15.0 dev)
     user: "1000:1000"
     environment: { TZ: "Europe/London" }
     env_file: .env                                   # QBIT_USER / QBIT_PASS
