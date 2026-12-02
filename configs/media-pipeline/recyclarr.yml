@@ -1,33 +1,34 @@
-# recyclarr.yml — quality definitions, profiles and custom formats for Sonarr + Radarr,
-# pulled from the TRaSH guides that recyclarr bundles as templates. This is the piece
-# arr-setup.py deliberately leaves alone ("quality profiles are Recyclarr's job").
+# yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/config-schema.json
+# recyclarr.yml (Recyclarr v8) — quality definitions + guide-backed quality profiles for Sonarr and
+# Radarr, straight from the TRaSH guides. arr-setup.py deliberately leaves profiles alone ("quality
+# profiles are Recyclarr's job") and points the Plex Watchlist lists + Seerr at these by NAME.
 # Deployed to /opt/recyclarr/config/recyclarr.yml inside LXC 210.
 #
-# api_key is read from the env (SONARR_API_KEY / RADARR_API_KEY in .env) — the same
-# keys arr-setup.py uses, so you set them once.
+# v8 (Feb 2026) removed the old "include templates" (radarr-quality-definition-movie etc.). A v7
+# config that used them fails on line one — which is how this went unsynced, silently, until
+# 2026-12-02. Now one trash_id per profile: the guide supplies its qualities, custom formats and
+# scores, and the profile is created with the guide's name (WEB-1080p / HD Bluray + WEB).
 #
-# These are sensible 1080p defaults. To change tier (e.g. 2160p) or see every template,
-# run:  docker compose run --rm recyclarr config list templates
-# then swap the template ids below. Apply with:  docker compose run --rm recyclarr sync
+# api_key comes from the env (SONARR_API_KEY / RADARR_API_KEY in /opt/media-pipeline/.env).
+# Change tier: browse profiles with `docker compose run --rm recyclarr list quality-profiles sonarr`
+# (or radarr) and swap the trash_id. Apply with:  docker compose run --rm recyclarr sync
 
 sonarr:
   main:
     base_url: http://sonarr:8989
     api_key: !env_var SONARR_API_KEY
     delete_old_custom_formats: true
-    replace_existing_custom_formats: true
-    include:
-      - template: sonarr-quality-definition-series
-      - template: sonarr-v4-quality-profile-web-1080p
-      - template: sonarr-v4-custom-formats-web-1080p
+    quality_definition:
+      type: series
+    quality_profiles:
+      - trash_id: 72dae194fc92bf828f32cde7744e51a1   # WEB-1080p
 
 radarr:
   main:
     base_url: http://radarr:7878
     api_key: !env_var RADARR_API_KEY
     delete_old_custom_formats: true
-    replace_existing_custom_formats: true
-    include:
-      - template: radarr-quality-definition-movie
-      - template: radarr-quality-profile-hd-bluray-web
-      - template: radarr-custom-formats-hd-bluray-web
+    quality_definition:
+      type: movie
+    quality_profiles:
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9   # HD Bluray + WEB

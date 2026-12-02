@@ -723,7 +723,7 @@ def main() -> None:
             ensure_prowlarr_proxy(prowlarr, pk, flare, args.apply),
             ensure_prowlarr_app(prowlarr, pk, "Sonarr", sonarr_svc, sk, prowlarr_svc, args.apply),
             ensure_prowlarr_app(prowlarr, pk, "Radarr", radarr_svc, rk, prowlarr_svc, args.apply)))
-    # Plex Watchlist -> Sonarr/Radarr. Profiles are Recyclarr's (TRaSH template names).
+    # Plex Watchlist -> Sonarr/Radarr. Profiles are Recyclarr's (TRaSH guide profile names, recyclarr.yml).
     sp = env.get("WATCHLIST_SONARR_PROFILE", "WEB-1080p")
     rp = env.get("WATCHLIST_RADARR_PROFILE", "HD Bluray + WEB")
     if sk:

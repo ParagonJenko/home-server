@@ -92,7 +92,7 @@ services:
     mem_limit: 1g                                    # headless Chrome — the hungriest of the stack
     restart: unless-stopped
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr@sha256:2550848d43a453f2c6adf3582f2198ac719f76670691d76de0819053103ef2fb  # 7.5.2 — pinned by digest (was :latest; see runbooks/media-pool-full.md)
+    image: recyclarr/recyclarr:8.8.0  # v8 (2026-10-14) — v7's include templates are gone; ENTER: swap to its @sha256 digest after the first pull
     user: "1000:1000"
     environment: { TZ: "Europe/London" }
     env_file: .env                                   # SONARR_API_KEY / RADARR_API_KEY

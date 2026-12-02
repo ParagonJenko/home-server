@@ -115,6 +115,10 @@ whose library copy is later deleted linger paused as orphans and fill the pool (
   media-pipeline-<svc>-1`. Service names are compose-prefixed (`media-pipeline-qbit_manage-1`).
 - Paths differ by vantage point: containers see `/data/torrents` + `/data/library`; the **nuc1 host** sees
   the same files under `/mnt/media/...` (mergerfs union; branches `/mnt/pool/disk{1,2}`).
+- **Recyclarr is v8** (`recyclarr.yml` uses one TRaSH `trash_id` per profile + `quality_definition`).
+  v8 removed v7's include templates, so the old config failed on line one every day and no TRaSH
+  profiles existed until 2026-12-02 (Seerr/watchlist then couldn't find `WEB-1080p`). Test a change
+  with `docker compose run --rm recyclarr sync` — its daily cron fails silently.
 - **Bazarr language profiles must include `audio_only_include`** in each item — Bazarr 1.6 reads it
   without a default, so a profile missing it `KeyError`s the whole subtitle indexer (Bazarr then
   claims subs it never wrote; Jellyfin shows none). `configure_bazarr` posts it since 2026-12-02.
