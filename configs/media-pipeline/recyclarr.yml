@@ -14,7 +14,8 @@
 # (or radarr) and swap the trash_id. Apply with:  docker compose run --rm recyclarr sync
 
 sonarr:
-  main:
+  sonarr-main:      # v8: instance names must be unique across Sonarr AND Radarr — two 'main's
+                    # are rejected as 'Duplicate instances' (debug log only) and NOTHING syncs
     base_url: http://sonarr:8989
     api_key: !env_var SONARR_API_KEY
     delete_old_custom_formats: true
@@ -24,7 +25,7 @@ sonarr:
       - trash_id: 72dae194fc92bf828f32cde7744e51a1   # WEB-1080p
 
 radarr:
-  main:
+  radarr-main:
     base_url: http://radarr:7878
     api_key: !env_var RADARR_API_KEY
     delete_old_custom_formats: true
