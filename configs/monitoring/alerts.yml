@@ -225,6 +225,19 @@ groups:
           fix: "Check the PBS prune/GC schedule (keep-daily 7 / weekly 4 / monthly 6) ran; run GC: on PBS, proxmox-backup-manager garbage-collection start <datastore>. Consider a bigger datastore disk."
           where: "PBS UI https://pbs.home.alexjenkinson.com:8007. Grafana → PBS backups. storage.md."
 
+      - alert: GuestDiskHigh              # an LXC's own root disk filling (pve-exporter). Its rootfs is
+        # capped on purpose (R6), so full = that guest's Docker can't pull/extract images or write logs —
+        # what hit media-pipeline (210) on 2026-12-02 when old images had piled up on its 20 G rootfs.
+        # LXC only: Proxmox can't see inside a VM's filesystem, so VM "disk usage" here is meaningless.
+        expr: (100 * pve_disk_usage_bytes{id=~"lxc/.*"} / pve_disk_size_bytes) * on(id) group_left(name) pve_guest_info > 85
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.name }} ({{ $labels.id }}) root disk over 85%"
+          impact: "Container {{ $labels.name }}'s own disk is nearly full — Docker pulls/updates will fail and apps that log to it can stall. Media on the pool is unaffected."
+          cause: "{{ $labels.name }} rootfs at {{ $value | humanize }}% for 15m — usually old Docker images left behind by updates."
+          fix: "pct exec {{ $labels.id }} -- docker system df, then docker image prune -af (removes images no container uses). If it's genuinely data, grow it: pct resize {{ $labels.id }} rootfs +8G and record it in storage.md + the create script."
+          where: "Grafana → Proxmox guests. Runbook runbooks/alerts.md. Guest {{ $labels.name }}."
       - alert: GuestMemoryHigh            # any VM/LXC near its RAM ceiling (from pve-exporter). Catches
         # the swap-thrash-into-504s failure early — e.g. media-pipeline (210) at a 2 GB cap. Warn before
         # it thrashes so you can raise the ceiling or cap the greedy service, not after services fall over.

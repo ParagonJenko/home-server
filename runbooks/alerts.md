@@ -96,6 +96,29 @@ The backup datastore is over 85%. Prune/GC (keep-daily 7 / weekly 4 / monthly 6)
 Act only if it recurs: on PBS run `proxmox-backup-manager garbage-collection start <datastore>`, or size
 up the USB HDD (`storage.md`). Offsite B2 is the deeper copy.
 
+## GuestDiskHigh
+An LXC's **own root disk** is over **85%** for 15m. Each container's rootfs is capped on purpose (R6),
+so this is that guest filling its allowance — not the media pool. Symptom when it hits 100%: Docker
+pulls fail with `no space left on device` while extracting a layer (media-pipeline, 2026-12-02).
+
+**Diagnose** (on the guest's host, from the alert's `id`, e.g. `lxc/210`):
+```bash
+pct exec 210 -- df -h /                    # how full, against its cap (storage.md)
+pct exec 210 -- docker system df           # images vs containers vs volumes vs build cache
+```
+
+**Fix — almost always old images.** Every update or re-pin leaves the previous image behind:
+```bash
+pct exec 210 -- docker image prune -af     # removes images no container (running or stopped) uses
+pct exec 210 -- docker builder prune -af   # build cache, if any
+```
+If it's genuinely data (configs, a model cache), grow it — thin-provisioned, so check the thin pool
+has room first (`lvs`, and ThinPoolMetadataHigh is quiet), then record the new size in `storage.md`
+and the container's create script:
+```bash
+pct resize 210 rootfs +8G
+```
+
 ## GuestMemoryHigh
 A VM or LXC is over **90%** of its RAM allocation for 15m. Left alone it starts swapping, and
 swap-thrash is self-reinforcing — the services inside slow to a crawl and start timing out (the
