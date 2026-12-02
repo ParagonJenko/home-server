@@ -48,6 +48,7 @@ scrape_configs:
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:7878/'],    labels: { service: radarr } }
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:6767/'],    labels: { service: bazarr } }
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:9696/'],    labels: { service: prowlarr } }
+      - { targets: ['http://media-pipeline.home.alexjenkinson.com:5055/api/v1/settings/public'], labels: { service: seerr } }
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:8080/'],    labels: { service: qbittorrent } }
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:6246/'],    labels: { service: maintainerr } }
       - { targets: ['http://media-pipeline.home.alexjenkinson.com:8265/'],    labels: { service: tdarr } }

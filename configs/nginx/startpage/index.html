@@ -134,6 +134,13 @@
   .status-line .bad{color:#f85149}
   .hint{display:none; font-family:var(--font-mono); font-size:.8rem; color:var(--muted); margin:-1.4rem 0 1.8rem}
   .hint b{color:var(--fg)}
+  /* SSH cheat sheet: buttons styled as cards; click copies the command */
+  .card.ssh{font:inherit; text-align:left; width:100%; cursor:pointer}
+  .card.ssh .name{font-family:var(--font-mono); font-size:.86rem}
+  .card.ssh.copied{border-color:#3fb950}
+  .card.ssh.copied .host{color:#3fb950}
+  .ssh-note{font-family:var(--font-mono); font-size:.7rem; color:var(--muted); margin:.6rem 0 0; line-height:1.5}
+  .ssh-note code{color:var(--fg)}
   .chip.soon{border-style:dashed; color:var(--faint)}
   .chip.soon::before{background:var(--faint)!important}
   .chip.soon::after{content:"soon"; font-family:var(--font-mono); font-size:.6rem; color:var(--faint)}
@@ -220,6 +227,7 @@
       <div class="grid">
         <a class="card" href="https://plex.home.alexjenkinson.com" data-svc="plex"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" data-light="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex-light.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>P</span></span><span class="meta"><span class="name">Plex</span><span class="host">plex.home</span></span></a>
         <a class="card" href="https://jellyfin.home.alexjenkinson.com" data-svc="jellyfin"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>J</span></span><span class="meta"><span class="name">Jellyfin</span><span class="host">jellyfin.home</span></span></a>
+        <a class="card" href="https://seerr.home.alexjenkinson.com" data-svc="seerr" data-q="seerr requests request discover watchlist seerr.home"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/seerr.svg" loading="lazy" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyseerr.svg'}else{this.style.display='none';this.nextElementSibling.hidden=false}"><span class="ltr" hidden>Se</span></span><span class="meta"><span class="name">Seerr (requests)</span><span class="host">seerr.home</span></span></a>
         <a class="card" href="https://sonarr.home.alexjenkinson.com" data-svc="sonarr"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>S</span></span><span class="meta"><span class="name">Sonarr</span><span class="host">sonarr.home</span></span></a>
         <a class="card" href="https://radarr.home.alexjenkinson.com" data-svc="radarr"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>R</span></span><span class="meta"><span class="name">Radarr</span><span class="host">radarr.home</span></span></a>
         <a class="card" href="https://bazarr.home.alexjenkinson.com" data-svc="bazarr"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bazarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>B</span></span><span class="meta"><span class="name">Bazarr</span><span class="host">bazarr.home</span></span></a>
@@ -275,6 +283,22 @@
         <a class="card" href="http://192.168.1.1"><span class="badge badge-emoji"><span class="emo">📶</span><span class="ltr">ISP</span></span><span class="meta"><span class="name">Router</span><span class="host">192.168.1.1</span></span></a>
         <a class="card" href="https://login.tailscale.com/admin/machines"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tailscale.svg" data-light="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tailscale-light.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>TS</span></span><span class="meta"><span class="name">Tailscale</span><span class="host">admin console</span></span></a>
       </div>
+    </details>
+
+    <details class="group" open>
+      <summary class="group-label">⌨️ SSH — click to copy</summary>
+      <div class="grid">
+        <button type="button" class="card ssh" data-copy="ssh pi" data-q="ssh pi raspberry 192.168.1.4 dns adguard monitoring prometheus grafana"><span class="badge badge-emoji"><span class="emo">🍓</span><span class="ltr">PI</span></span><span class="meta"><span class="name">ssh pi</span><span class="host">.4 · DNS, Grafana</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh nuc1" data-q="ssh nuc1 192.168.1.2 proxmox media plex jellyfin nginx"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">N1</span></span><span class="meta"><span class="name">ssh nuc1</span><span class="host">.2 · media, nginx</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh nuc2" data-q="ssh nuc2 192.168.1.3 proxmox frigate home assistant pbs"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">N2</span></span><span class="meta"><span class="name">ssh nuc2</span><span class="host">.3 · Frigate, HA</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh pbs" data-q="ssh pbs backup 192.168.1.5"><span class="badge badge-emoji"><span class="emo">💾</span><span class="ltr">PB</span></span><span class="meta"><span class="name">ssh pbs</span><span class="host">.5 · backups</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh ha" data-q="ssh ha home assistant 192.168.1.25 22222"><span class="badge badge-emoji"><span class="emo">🏠</span><span class="ltr">HA</span></span><span class="meta"><span class="name">ssh ha</span><span class="host">.25 · port 22222</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh media" data-q="ssh media lxc 210 media-pipeline arrs sonarr radarr qbittorrent seerr docker"><span class="badge badge-emoji"><span class="emo">🎬</span><span class="ltr">210</span></span><span class="meta"><span class="name">ssh media</span><span class="host">LXC 210 · Arrs</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh jellyfin" data-q="ssh jellyfin lxc 221"><span class="badge badge-emoji"><span class="emo">🍿</span><span class="ltr">221</span></span><span class="meta"><span class="name">ssh jellyfin</span><span class="host">LXC 221</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh nginx" data-q="ssh nginx lxc 240 proxy start page"><span class="badge badge-emoji"><span class="emo">🔀</span><span class="ltr">240</span></span><span class="meta"><span class="name">ssh nginx</span><span class="host">LXC 240 · proxy</span></span></button>
+        <a class="card" href="https://github.com/ParagonJenko/home-server/blob/main/runbooks/operations.md#ssh-from-a-machine-without-asquared" data-q="ssh setup config aliases 1password key agent help"><span class="badge badge-emoji"><span class="emo">🔑</span><span class="ltr">?</span></span><span class="meta"><span class="name">SSH help</span><span class="host">setup &amp; fixes</span></span></a>
+      </div>
+      <p class="ssh-note">From PowerShell on your PC — aliases live in <code>~/.ssh/config</code> (template: <code>configs/ssh/config.example</code>), key from 1Password. Already on a box? Use <code>asquared ssh &lt;name&gt;</code>.</p>
     </details>
 
     <details class="group" open>
@@ -693,9 +717,29 @@
     empty.style.display = any ? 'none' : 'block';
     setTimeout(function(){ filtering = false; }, 0);
   }
+  // SSH cards: click copies the command (clipboard API on https; select-and-copy fallback),
+  // then flashes "copied" in place of the host line.
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function(ok, no){
+      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? ok() : no(); } catch(e){ no(e); } finally { ta.remove(); }
+    });
+  }
+  document.querySelectorAll('.card.ssh').forEach(function(b){
+    var host = b.querySelector('.host'), orig = host.textContent;
+    b.addEventListener('click', function(){
+      copyText(b.dataset.copy).then(function(){
+        host.textContent = 'copied ✓'; b.classList.add('copied');
+      }, function(){ host.textContent = 'copy failed'; }).then(function(){
+        setTimeout(function(){ host.textContent = orig; b.classList.remove('copied'); }, 1600);
+      });
+    });
+  });
   input.addEventListener('input', apply);
   input.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ var sc = shortcut(); if(sc){ window.open(sc.url, '_blank'); return; } var first = links.find(function(c){ return !c.hidden; }); if(first) window.open(first.href, '_blank'); }
+    if(e.key === 'Enter'){ var sc = shortcut(); if(sc){ window.open(sc.url, '_blank'); return; } var first = links.find(function(c){ return !c.hidden; }); if(first){ if(first.dataset.copy) first.click(); else window.open(first.href, '_blank'); } }
     if(e.key === 'Escape'){ input.value = ''; apply(); }
   });
   // "/" focuses the filter from anywhere

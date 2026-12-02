@@ -1,0 +1,35 @@
+# configs/ssh/config.example — SSH shorthands for the homelab, for YOUR machine (not the boxes).
+# Copy to ~/.ssh/config (Windows: C:\Users\<you>\.ssh\config). Then `ssh pi`, `ssh nuc1`, and
+# `ssh media` drops you straight into LXC 210's shell. Fixed IPs on purpose, so these still work
+# when the Pi/DNS is down. On a box itself, use `asquared ssh <name>` instead.
+#
+# Auth is the Home Server key served by the 1Password SSH agent (runbooks/operations.md). Do NOT
+# add an IdentityAgent line on Windows: the default pipe is right, and a hand-typed one easily
+# loses a backslash (\.\pipe\… instead of \\.\pipe\…), so ssh silently offers no keys.
+
+Host pi
+    HostName 192.168.1.4
+Host nuc1
+    HostName 192.168.1.2
+Host nuc2
+    HostName 192.168.1.3
+Host pbs
+    HostName 192.168.1.5
+Host ha
+    HostName 192.168.1.25
+    Port 22222
+
+# Straight into a container's shell (they all live on nuc1)
+Host media
+    RemoteCommand pct enter 210
+Host jellyfin
+    RemoteCommand pct enter 221
+Host nginx
+    RemoteCommand pct enter 240
+Host media jellyfin nginx
+    HostName 192.168.1.2
+    RequestTTY yes
+
+# Everything above logs in as root
+Host pi nuc1 nuc2 pbs ha media jellyfin nginx
+    User root

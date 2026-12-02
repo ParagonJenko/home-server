@@ -71,7 +71,17 @@ is written into `~/.ssh`. To use it on a new machine:
    chmod 600 /root/.ssh/authorized_keys
    ```
 
+### Shorthand: `ssh pi`, `ssh nuc1`, `ssh media`
+
+Copy [`configs/ssh/config.example`](../configs/ssh/config.example) to `~/.ssh/config` on your machine
+(Windows: `C:\Users\<you>\.ssh\config`). It names every box by its fixed IP (so it works with DNS
+down) and adds `media` / `jellyfin` / `nginx`, which SSH to nuc1 and drop straight into that LXC's
+shell (`pct enter`). The start page has a click-to-copy SSH section for all of them.
+
 ### Gotchas (what actually bit me)
+- **Agent lists the key (`ssh-add -l`) but `ssh` offers none:** something set `IdentityAgent` in
+  `~/.ssh/config` and lost a backslash (`\.\pipe\openssh-ssh-agent` instead of `\\.\pipe\…`). Check
+  with `ssh -G pi | Select-String identityagent`; delete the line — Windows' default pipe is right.
 - **Connected but "Permission denied" / no route:** a VPN (Mullvad, etc.) is swallowing LAN traffic.
   Turn on the client's **"Local network sharing"** so `192.168.1.0/24` is reachable.
 - **`Permission denied (publickey)`:** the agent isn't offering the Home Server key — it's serving a
