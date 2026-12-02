@@ -45,7 +45,7 @@ basic = [
     stage("D", "Internal DNS", "Raspberry Pi", stage_by_id["D"]["title"], stage_by_id["D"]["intro"],
           ["D0", "D1", "D2", "D3"]),
     stage("E", "Media stack", "NUC-1", stage_by_id["E"]["title"], stage_by_id["E"]["intro"],
-          ["E0", "E1", "E2", "E3", "E4"]),
+          ["E0", "E1", "E2", "E5", "E3", "E4"]),
     stage("F", "NUC-2 host base", "NUC-2", stage_by_id["F"]["title"], stage_by_id["F"]["intro"],
           ["F1"]),
     stage("G", "Frigate · HA · PBS", "NUC-2", "Frigate, Home Assistant, and backups",

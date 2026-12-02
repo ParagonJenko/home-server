@@ -1438,7 +1438,7 @@ var STAGES = [
           {
             "manual": {
               "where": "Seerr UI · https://seerr.home.alexjenkinson.com",
-              "lead": "Seerr (browse + request → Sonarr/Radarr) starts with the core apps, but its first sign-in is yours: it logs in with your Jellyfin admin, so do this once Jellyfin (LXC 221) is up.",
+              "lead": "Seerr (browse + request → Sonarr/Radarr) starts with the core apps, but its first sign-in is yours: it logs in with your Jellyfin admin, so do this once Jellyfin (LXC 221, step E5) is up.",
               "steps": [
                 "Open <code class=\"inline\">https://seerr.home.alexjenkinson.com</code> (or the LXC IP :5055) → choose <strong>Jellyfin</strong>.",
                 "Server <code class=\"inline\">http://jellyfin-lxc.home.alexjenkinson.com:8096</code> → sign in as your Jellyfin admin → pick the libraries.",
@@ -1560,6 +1560,52 @@ var STAGES = [
           },
           {
             "cmd": "# Verify the stage is healthy (read-only; green PASS / red FAIL per check):\npct exec 220 -- bash /opt/plex/verify-plex.sh"
+          }
+        ]
+      },
+      {
+        "id": "E5",
+        "type": "script",
+        "title": "configs/lxc/jellyfin.sh (VMID 221) — Jellyfin, read-only library + free Quick Sync",
+        "rules": [
+          "R6",
+          "R13",
+          "R21"
+        ],
+        "body": [
+          {
+            "cmd": "# @where: NUC-1 · host shell — run from the repo\n./configs/lxc/jellyfin.sh"
+          },
+          {
+            "callout": "note",
+            "title": "What it does",
+            "html": "<p>Creates Jellyfin's container (221: 2 cores, 2 GB, 32G root), mounts the pool at <code class=\"inline\">/data</code> <strong>read-only</strong>, and hands the iGPU render node in (gid 1000) for <strong>Intel Quick Sync</strong> — hardware transcoding Plex only gives you with Plex Pass. Installs Docker and starts the pinned compose stack. It aborts if <code class=\"inline\">/dev/dri/renderD128</code> is missing rather than silently software-transcoding.</p><p>It runs <strong>alongside Plex</strong> on the same read-only library paths, so you can switch over and retire Plex (E2) later. Jellyfin is also what Seerr signs in with (E1).</p>"
+          },
+          {
+            "manual": {
+              "where": "Router + Pi",
+              "lead": "The script prints the container's MAC when it finishes. Give it its fixed address, then publish its names:",
+              "steps": [
+                "Router: reserve <code class=\"inline\">192.168.1.26</code> for that MAC and record it in <code class=\"inline\">network.md</code>.",
+                "Pi: <code class=\"inline\">asquared dns</code> — pushes <code class=\"inline\">jellyfin.home</code> (front, via Nginx) and <code class=\"inline\">jellyfin-lxc.home</code> (backend) from network.md."
+              ]
+            }
+          },
+          {
+            "cmd": "# @where: NUC-1 · host shell — run from the repo\npython3 configs/jellyfin/setup-jellyfin.py           # dry run: shows what it would set\npython3 configs/jellyfin/setup-jellyfin.py --apply   # does the first-run wizard over the API"
+          },
+          {
+            "callout": "note",
+            "title": "No web wizard — the script does it",
+            "html": "<p><code class=\"inline\">setup-jellyfin.py</code> (idempotent) completes first-run (en-GB, creates the admin), turns on Quick Sync for every codec the N150 decodes, trusts Nginx as a proxy and treats the LAN and Tailscale range as local (so tailnet devices aren't bitrate-capped), then adds <strong>Movies</strong> (<code class=\"inline\">/library/movies</code>) and <strong>Shows</strong> (<code class=\"inline\">/library/tv</code>) and scans them.</p><p>It <strong>generates the admin password</strong> on first run, saves it to the gitignored <code class=\"inline\">configs/jellyfin/.env</code> and prints it — copy it to the vault (R21); Seerr's sign-in uses it.</p>"
+          },
+          {
+            "callout": "gotcha",
+            "title": "Same paths as Plex — don't remap, and transcodes stay off the pool",
+            "html": "<p>The library is <code class=\"inline\">/library/movies</code> and <code class=\"inline\">/library/tv</code> everywhere, exactly like Plex. Three names for one directory is how paths drift. Transcode scratch is <code class=\"inline\">/opt/jellyfin/cache</code> on the capped container rootfs, never the media pool (R6).</p>"
+          },
+          {
+            "cmd": "# Verify the stage is healthy (read-only; green PASS / red FAIL per check):\npct exec 221 -- bash /opt/jellyfin/verify-jellyfin.sh"
           }
         ]
       },
