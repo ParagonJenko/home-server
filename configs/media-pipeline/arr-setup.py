@@ -632,9 +632,20 @@ def configure_seerr(env, sk, rk, apply):
             print(f"    {kind}: WOULD connect ({host}:{port}, {prof_name}, {root})")
             continue
         conn = {"hostname": host, "port": port, "apiKey": akey, "useSsl": False, "baseUrl": ""}
-        test = http("POST", f"{base}/api/v1/settings/{kind}/test", key, conn) or {}
-        profs = test.get("profiles") or []
-        prof = next((p for p in profs if p["name"].lower() == prof_name.lower()), None)
+        def find_profile():
+            t = http("POST", f"{base}/api/v1/settings/{kind}/test", key, conn) or {}
+            ps = t.get("profiles") or []
+            return ps, next((p for p in ps if p["name"].lower() == prof_name.lower()), None)
+        profs, prof = find_profile()
+        if not prof:
+            # Seerr caches each server's profile list, so a profile Recyclarr only just created
+            # (WEB-1080p etc.) won't show until that cache expires. Flush it once and ask again;
+            # if the flush endpoint isn't there, `docker compose restart seerr` clears it too.
+            try:
+                http("POST", f"{base}/api/v1/settings/cache/{kind}/flush", key)
+                profs, prof = find_profile()
+            except Exception:  # noqa: BLE001 — best effort
+                pass
         if not prof:
             print(f"    {kind}: profile '{prof_name}' not found (have: {', '.join(p['name'] for p in profs)}) — "
                   f"set WATCHLIST_{kind.upper()}_PROFILE in .env and re-run")
