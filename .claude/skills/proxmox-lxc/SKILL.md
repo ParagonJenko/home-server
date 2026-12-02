@@ -29,7 +29,7 @@ You do **not** hand-apply container config over SSH. Container builds are define
 
 | Guest | Host | What |
 |---|---|---|
-| LXC 210 media-pipeline (.21) | nuc1 | qBittorrent + Sonarr/Radarr/Bazarr/Prowlarr + Tdarr/Maintainerr (Docker) |
+| LXC 210 media-pipeline (.21) | nuc1 | qBittorrent + Sonarr/Radarr/Bazarr/Prowlarr + Seerr + Whisper + Tdarr/Maintainerr (Docker) |
 | LXC 220 plex (.22) | nuc1 | Plex |
 | LXC 221 jellyfin (.26) | nuc1 | Jellyfin + Intel Quick Sync transcoding (runs alongside Plex) |
 | LXC 230 amp (.23) | nuc1 | AMP game panel |
