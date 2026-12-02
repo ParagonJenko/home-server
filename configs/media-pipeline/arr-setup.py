@@ -534,7 +534,7 @@ def ensure_plex_watchlist(app, base, key, root, profile_name, env, apply):
 
     # Token: the list's own (unless the API masked it), else .env. Persist a real one to .env.
     tok = ((_field(existing, "accessToken") or {}).get("value") if existing else None) or ""
-    if tok and set(tok) != {"*"} and tok != env.get("PLEX_TOKEN"):
+    if tok and set(tok) != {"*"} and not env.get("PLEX_TOKEN"):
         if apply:
             upsert_env("PLEX_TOKEN", tok)
             env["PLEX_TOKEN"] = tok
@@ -556,7 +556,8 @@ def ensure_plex_watchlist(app, base, key, root, profile_name, env, apply):
     if existing:
         diff = {k: (existing.get(k), v) for k, v in want.items() if k in existing and existing.get(k) != v}
         if not diff:
-            print(f"    Plex Watchlist: present, prefs already as wanted ({profile_name}, {root})")
+            print(f"    Plex Watchlist: present, prefs already as wanted "
+                  f"({profile_name if pid is not None else 'its own profile'}, {root})")
             return
         shown = ", ".join(f"{k} {a!r}->{b!r}" for k, (a, b) in diff.items())
         if not apply:
