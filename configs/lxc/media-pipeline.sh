@@ -73,6 +73,8 @@ pct exec "$CTID" -- chown -R 1000:1000 /opt/recyclarr /opt/qbit_manage /opt/decl
 # (a 4K transcode needs tens of GB — never the 20 G rootfs). Both are configured in their web UIs.
 # /opt dirs live on the container rootfs — root-in-CT can make + chown them.
 pct exec "$CTID" -- bash -c 'mkdir -p /opt/maintainerr/data /opt/tdarr/server /opt/tdarr/configs /opt/tdarr/logs && chown -R 1000:1000 /opt/tdarr /opt/maintainerr'
+# Seerr (request front end) runs as `node` (uid 1000) with no PUID/PGID — same deal as Maintainerr.
+pct exec "$CTID" -- bash -c 'mkdir -p /opt/seerr/config && chown -R 1000:1000 /opt/seerr'
 # Tdarr's transcode scratch lives on the POOL. root inside this unprivileged CT maps to a
 # high host uid and CANNOT write the idmapped /data mount, so make the dir on the HOST pool
 # path (/mnt/media is owned by host 1000 = the CT's media user). It then appears in-CT as
@@ -90,7 +92,7 @@ pct push "$CTID" ../media-pipeline/maintainerr-keeper/requirements.txt /opt/main
 # started in phase 2 after the keys are filled — starting them now just crash-loops them.
 say "start the core apps (qBittorrent + Arr stack)"
 pct exec "$CTID" -- bash -c 'cd /opt/media-pipeline && docker compose up -d \
-  qbittorrent sonarr radarr bazarr prowlarr flaresolverr maintainerr tdarr'
+  qbittorrent sonarr radarr bazarr prowlarr flaresolverr maintainerr tdarr seerr'
 
 ok "Core apps up — qBittorrent + Arr stack running (phase 2 is manual; recyclarr/decluttarr/qbit_manage wait for .env keys)."
 say "maintainerr-keeper deployed but NOT started — run ./configs/media-pipeline/gather-keeper-creds.sh to add the Discord bot token, which starts it."

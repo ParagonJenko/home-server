@@ -9,6 +9,7 @@ The service map and the Nginx routing table. Every proxied service has two DNS n
 | Nginx (reverse proxy) | nuc1 | LXC 240 | 80 | — (is the proxy) |
 | qBittorrent | nuc1 | LXC 210 | 8080 | via front name |
 | Sonarr / Radarr / Bazarr / Prowlarr | nuc1 | LXC 210 | 8989 / 7878 / 6767 / 9696 | via front names |
+| Seerr (requests / discovery) | nuc1 | LXC 210 | 5055 | via front name |
 | FlareSolverr | nuc1 | LXC 210 | 8191 | internal only |
 | Maintainerr | nuc1 | LXC 210 | 6246 | reached directly (add a front name later) |
 | Tdarr | nuc1 | LXC 210 | 8265 (UI), 8266 (node) | reached directly |
@@ -40,6 +41,7 @@ Routes by `Host:` header. Backends are addressed by name, through the Pi resolve
 | `radarr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:7878` |
 | `bazarr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:6767` |
 | `prowlarr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:9696` |
+| `seerr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:5055` |
 | `property.home.alexjenkinson.com` | `property-lxc.home.alexjenkinson.com:3000` |
 
 ## Notes

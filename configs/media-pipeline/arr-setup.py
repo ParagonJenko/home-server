@@ -3,6 +3,7 @@
 client + category on Sonarr/Radarr, Prowlarr applications + FlareSolverr proxy,
 qBittorrent's own ATM + save path + categories, Bazarr's Sonarr/Radarr
 connections + a default English language profile + automatic subtitle sync,
+the Plex Watchlist import lists on Sonarr/Radarr, Seerr's Sonarr/Radarr connections,
 and Forms authentication
 on Sonarr/Radarr/Prowlarr with a generated login).
 
@@ -60,7 +61,7 @@ def load_env():
     env.update({k: v for k, v in os.environ.items() if k in (
         "SONARR_URL", "SONARR_API_KEY", "RADARR_URL", "RADARR_API_KEY",
         "PROWLARR_URL", "PROWLARR_API_KEY", "QBIT_HOST", "QBIT_PORT",
-        "QBIT_USER", "QBIT_PASS", "FLARESOLVERR_URL")})
+        "QBIT_USER", "QBIT_PASS", "FLARESOLVERR_URL", "PLEX_TOKEN", "SEERR_API_KEY")})
     return env
 
 
@@ -412,8 +413,11 @@ def configure_bazarr(env, sk, rk, apply):
         return
     # Bazarr reaches the Arrs over the compose network, so service names, not localhost.
     profile = [{"profileId": 1, "name": "English", "cutoff": None,
+                # audio_only_include: Bazarr 1.6 reads it with language['audio_only_include'] (no
+                # default), so a profile posted without it KeyErrors the whole subtitle indexer —
+                # Bazarr then shows subs it never wrote and Jellyfin sees none (2026-11-29).
                 "items": [{"id": 1, "language": "en", "audio_exclude": "False",
-                           "hi": "False", "forced": "False"}],
+                           "audio_only_include": "False", "hi": "False", "forced": "False"}],
                 "mustContain": [], "mustNotContain": [], "originalFormat": None, "tag": None}]
     base_q = base + "/api/system/settings?" + urllib.parse.urlencode({"apikey": apikey})
 
@@ -495,6 +499,156 @@ def configure_bazarr(env, sk, rk, apply):
     ] + [("settings-general-enabled_providers", p) for p in prov])
 
 
+# --- Plex Watchlist -> Sonarr/Radarr ------------------------------------------------------------
+# The Plex Watchlist lives on the plex.tv ACCOUNT, not on a Plex Media Server, so these import
+# lists keep working after Plex is retired: add from the Plex app/website/phone, Sonarr/Radarr
+# grab it, Jellyfin plays it. These are the preferences arr-setup enforces on the list; override
+# any of the monitor/availability/profile choices in .env.
+def watchlist_prefs(app, env):
+    if app == "sonarr":
+        return {"enableAutomaticAdd": True, "searchForMissingEpisodes": True,
+                "shouldMonitor": env.get("WATCHLIST_SONARR_MONITOR", "all"),
+                "monitorNewItems": "all", "seasonFolder": True, "seriesType": "standard"}
+    return {"enabled": True, "enableAuto": True, "searchOnAdd": True,
+            "monitor": env.get("WATCHLIST_RADARR_MONITOR", "movieOnly"),
+            "minimumAvailability": env.get("WATCHLIST_RADARR_AVAILABILITY", "released")}
+
+
+def _field(obj, name):
+    return next((f for f in obj.get("fields", []) if f.get("name") == name), None)
+
+
+def quality_profile(base, key, name):
+    """(id, [all names]) for the quality profile called `name` (Recyclarr creates them)."""
+    profs = http("GET", f"{base}/api/v3/qualityprofile", key)
+    pid = next((p["id"] for p in profs if p["name"].lower() == name.lower()), None)
+    return pid, [p["name"] for p in profs]
+
+
+def ensure_plex_watchlist(app, base, key, root, profile_name, env, apply):
+    """Ensure one 'Plex Watchlist' import list (implementation PlexImport) with the prefs above.
+    Adopts a list you made in the UI rather than duplicating it, and saves its plex.tv token to
+    .env so a rebuild can recreate it. Creating from scratch needs PLEX_TOKEN in .env."""
+    lists = http("GET", f"{base}/api/v3/importlist", key)
+    existing = next((l for l in lists if l.get("implementation") == "PlexImport"), None)
+
+    # Token: the list's own (unless the API masked it), else .env. Persist a real one to .env.
+    tok = ((_field(existing, "accessToken") or {}).get("value") if existing else None) or ""
+    if tok and set(tok) != {"*"} and tok != env.get("PLEX_TOKEN"):
+        if apply:
+            upsert_env("PLEX_TOKEN", tok)
+            env["PLEX_TOKEN"] = tok
+            print("    Plex token: saved to .env — SAVE: copy PLEX_TOKEN to your vault (a rebuild needs it)")
+        else:
+            print("    Plex token: WOULD save the list's token to .env")
+
+    pid, names = quality_profile(base, key, profile_name)
+    want = dict(watchlist_prefs(app, env), rootFolderPath=root)
+    if pid is not None:
+        want["qualityProfileId"] = pid
+    elif existing:
+        print(f"    quality profile '{profile_name}' not found (have: {', '.join(names)}) — keeping the list's own")
+    else:
+        print(f"    quality profile '{profile_name}' not found (have: {', '.join(names)}) — set "
+              f"WATCHLIST_{app.upper()}_PROFILE in .env (or run Recyclarr sync first), then re-run")
+        return
+
+    if existing:
+        diff = {k: (existing.get(k), v) for k, v in want.items() if k in existing and existing.get(k) != v}
+        if not diff:
+            print(f"    Plex Watchlist: present, prefs already as wanted ({profile_name}, {root})")
+            return
+        shown = ", ".join(f"{k} {a!r}->{b!r}" for k, (a, b) in diff.items())
+        if not apply:
+            print(f"    Plex Watchlist: WOULD update {shown}")
+            return
+        for k, (_, v) in diff.items():
+            existing[k] = v
+        http("PUT", f"{base}/api/v3/importlist/{existing['id']}", key, existing)
+        print(f"    Plex Watchlist: updated {shown}")
+        return
+
+    token = env.get("PLEX_TOKEN")
+    if not token:
+        print("    Plex Watchlist: none yet and no PLEX_TOKEN — either add it once in the UI (Settings -> "
+              "Import Lists -> + -> Plex Watchlist -> Authenticate with Plex.tv) and re-run so this adopts "
+              "it, or put PLEX_TOKEN in .env")
+        return
+    if not apply:
+        print(f"    Plex Watchlist: WOULD add ({profile_name}, {root})")
+        return
+    schema = http("GET", f"{base}/api/v3/importlist/schema", key)
+    tmpl = next(s for s in schema if s.get("implementation") == "PlexImport")
+    tmpl["name"] = "Plex Watchlist"
+    for k, v in want.items():
+        if k in tmpl:
+            tmpl[k] = v
+    f = _field(tmpl, "accessToken")
+    if f is None:
+        raise RuntimeError("PlexImport schema has no accessToken field — check this Arr version")
+    f["value"] = token
+    http("POST", f"{base}/api/v3/importlist", key, tmpl)
+    print(f"    Plex Watchlist: added ({profile_name}, {root})")
+
+
+# --- Seerr (request/discovery front end) ---------------------------------------------------------
+def seerr_apikey(path):
+    """Read main.apiKey out of Seerr's settings.json (it's on disk inside LXC 210)."""
+    try:
+        with open(path) as f:
+            return json.load(f).get("main", {}).get("apiKey")
+    except (OSError, ValueError):
+        return None
+
+
+def configure_seerr(env, sk, rk, apply):
+    """Point Seerr at Sonarr + Radarr (compose service names), each as the default server, on the
+    same root folders and Recyclarr profiles the watchlist uses. The first-run sign-in (Jellyfin
+    admin login) is a one-off in the UI — this waits for it rather than scripting your password."""
+    base = env.get("SEERR_URL", "http://localhost:5055")
+    if not http("GET", f"{base}/api/v1/settings/public").get("initialized"):
+        print("    not set up yet — open https://seerr.home.alexjenkinson.com, choose Jellyfin, server "
+              "http://jellyfin-lxc.home.alexjenkinson.com:8096, sign in as your Jellyfin admin, finish "
+              "the wizard (skip its Sonarr/Radarr pages), then re-run this")
+        return
+    conf = env.get("SEERR_CONFIG", "/opt/seerr/config/settings.json")
+    key = env.get("SEERR_API_KEY") or seerr_apikey(conf)
+    if not key:
+        print(f"    no API key — set SEERR_API_KEY in .env (Seerr -> Settings -> General), or run where {conf} exists")
+        return
+    targets = [
+        ("sonarr", "sonarr", 8989, sk, "/data/library/tv",
+         env.get("WATCHLIST_SONARR_PROFILE", "WEB-1080p"), "https://sonarr.home.alexjenkinson.com"),
+        ("radarr", "radarr", 7878, rk, "/data/library/movies",
+         env.get("WATCHLIST_RADARR_PROFILE", "HD Bluray + WEB"), "https://radarr.home.alexjenkinson.com"),
+    ]
+    for kind, host, port, akey, root, prof_name, ext in targets:
+        have = http("GET", f"{base}/api/v1/settings/{kind}", key) or []
+        if any(s.get("hostname") == host for s in have):
+            print(f"    {kind}: connected")
+            continue
+        if not apply:
+            print(f"    {kind}: WOULD connect ({host}:{port}, {prof_name}, {root})")
+            continue
+        conn = {"hostname": host, "port": port, "apiKey": akey, "useSsl": False, "baseUrl": ""}
+        test = http("POST", f"{base}/api/v1/settings/{kind}/test", key, conn) or {}
+        profs = test.get("profiles") or []
+        prof = next((p for p in profs if p["name"].lower() == prof_name.lower()), None)
+        if not prof:
+            print(f"    {kind}: profile '{prof_name}' not found (have: {', '.join(p['name'] for p in profs)}) — "
+                  f"set WATCHLIST_{kind.upper()}_PROFILE in .env and re-run")
+            continue
+        body = dict(conn, name=kind.capitalize(), activeProfileId=prof["id"], activeProfileName=prof["name"],
+                    activeDirectory=root, is4k=False, isDefault=True, externalUrl=ext,
+                    syncEnabled=True, preventSearch=False, tags=[])
+        if kind == "sonarr":
+            body["enableSeasonFolders"] = True
+        else:
+            body["minimumAvailability"] = env.get("WATCHLIST_RADARR_AVAILABILITY", "released")
+        http("POST", f"{base}/api/v1/settings/{kind}", key, body)
+        print(f"    {kind}: connected ({prof['name']}, {root})")
+
+
 def step(label, fn):
     print(f"  {label}:")
     try:
@@ -568,10 +722,20 @@ def main() -> None:
             ensure_prowlarr_proxy(prowlarr, pk, flare, args.apply),
             ensure_prowlarr_app(prowlarr, pk, "Sonarr", sonarr_svc, sk, prowlarr_svc, args.apply),
             ensure_prowlarr_app(prowlarr, pk, "Radarr", radarr_svc, rk, prowlarr_svc, args.apply)))
+    # Plex Watchlist -> Sonarr/Radarr. Profiles are Recyclarr's (TRaSH template names).
+    sp = env.get("WATCHLIST_SONARR_PROFILE", "WEB-1080p")
+    rp = env.get("WATCHLIST_RADARR_PROFILE", "HD Bluray + WEB")
+    if sk:
+        step("Plex Watchlist -> Sonarr", lambda: ensure_plex_watchlist(
+            "sonarr", sonarr, sk, "/data/library/tv", sp, env, args.apply))
+    if rk:
+        step("Plex Watchlist -> Radarr", lambda: ensure_plex_watchlist(
+            "radarr", radarr, rk, "/data/library/movies", rp, env, args.apply))
     if env.get("QBIT_PASS"):
         step("qBittorrent", lambda: configure_qbittorrent(env, args.apply))
     if sk and rk:
         step("Bazarr", lambda: configure_bazarr(env, sk, rk, args.apply))
+        step("Seerr", lambda: configure_seerr(env, sk, rk, args.apply))
     # Auth LAST: setting it restarts each app, so do it after all inter-app wiring.
     step("Authentication", lambda: [
         ensure_auth("Sonarr", sonarr, "v3", sk, auth_user, auth_pass, args.apply) if sk else None,

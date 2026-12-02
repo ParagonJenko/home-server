@@ -16,7 +16,7 @@ SK="${SONARR_API_KEY:-}"; RK="${RADARR_API_KEY:-}"; PK="${PROWLARR_API_KEY:-}"
 aget() { curl -s --max-time 10 -H "X-Api-Key: $2" "http://localhost:$1$3"; }   # aget PORT KEY PATH
 
 echo "== containers =="
-for s in qbittorrent sonarr radarr bazarr prowlarr flaresolverr recyclarr decluttarr qbit_manage; do
+for s in qbittorrent sonarr radarr bazarr prowlarr flaresolverr recyclarr decluttarr qbit_manage seerr; do
   st="$(docker compose ps "$s" --format '{{.State}}' 2>/dev/null | head -1)"
   [ "$st" = running ] && pass "$s running" || fail "$s not running (state: ${st:-none})"
 done

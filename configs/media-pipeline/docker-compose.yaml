@@ -36,6 +36,31 @@ services:
     ports: [ "6767:6767" ]
     mem_limit: 1g
     restart: unless-stopped
+  # Seerr — request/discovery front end (Overseerr + Jellyseerr merged, Feb 2026; both originals are
+  # gone). Sign in with Jellyfin, browse, request -> Sonarr/Radarr, see what's already in the library.
+  # Watchlist sync stays in Sonarr/Radarr's own Plex Watchlist import lists (arr-setup.py) — that
+  # works off the plex.tv account, no Plex server needed. arr-setup.py also wires Seerr's
+  # Sonarr/Radarr connections; the first-run Jellyfin sign-in is a one-off in the UI.
+  # Runs as `node` (UID 1000), so /opt/seerr/config must be owned 1000:1000 (media-pipeline.sh does it).
+  seerr:
+    image: seerr/seerr:v3.5.1  # release tag (2026-10-21); ENTER: swap to its @sha256 digest after the first pull
+    init: true                 # upstream requires it (reaps child processes)
+    environment:
+      TZ: "Europe/London"
+      LOG_LEVEL: "info"
+    volumes:
+      - /opt/seerr/config:/app/config
+    ports: [ "5055:5055" ]
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt: [ "no-new-privileges" ]
+    cap_drop: [ ALL ]
+    mem_limit: 1g
+    restart: unless-stopped
   # Whisper ASR — generates subtitles FROM the audio track when no provider has one (and because
   # the result is timed to the audio, it's in sync by construction — the fix for both "can't find
   # subs" and "subs are out of sync"). Free, local, CPU-only (no GPU on this unprivileged LXC).

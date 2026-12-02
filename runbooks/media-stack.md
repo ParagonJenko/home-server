@@ -36,6 +36,7 @@ Compose on **LXC 210 (`media-pipeline`)** on nuc1; Plex has its own **LXC 220**.
 | **Prowlarr** | Indexer manager — configure your trackers/indexers **once**, it syncs them into Sonarr + Radarr | 9696 | no (config only) |
 | **qBittorrent** | Download client — fetches releases into `/data/torrents`, keeps seeding | 8080 | `/data` |
 | **Bazarr** | Subtitles — pulls subs for whatever's in the library | 6767 | `/data` |
+| **Seerr** | Requests/discovery — browse + request, signs in with Jellyfin, sends to Sonarr/Radarr | 5055 | no (config only) |
 | **Plex** | Media server — indexes `/data/library` and streams it (LXC 220) | 32400 | `/data/library` |
 
 ## The one design decision that makes it all work: hardlinks
@@ -207,6 +208,41 @@ configs/media-pipeline/run-arr-setup.sh --apply
 
 **Already-wrong / missing subs on existing files**: trigger a fresh search in Bazarr (per-item, or the
 mass-edit → *Search* ) — found subs get auto-synced, and anything still missing gets a Whisper sub.
+
+## Adding things: Plex Watchlist + Seerr
+
+Two ways in, both feeding Sonarr/Radarr. Neither needs a Plex server.
+
+- **Plex Watchlist** (the "add from my phone" button). The watchlist lives on the **plex.tv account**,
+  not on Plex Media Server — so it keeps working after Plex (LXC 220) is retired. Sonarr/Radarr each
+  have a *Plex Watchlist* import list that polls it and auto-adds + searches. `arr-setup.py` owns
+  these lists: it adopts the one you made in the UI, enforces the prefs below, and saves the plex.tv
+  token to `.env` (as `PLEX_TOKEN` — vault it) so a rebuild can recreate them.
+- **Seerr** (`https://seerr.home.alexjenkinson.com`) — browse/request UI. Signs in with Jellyfin, shows
+  what's already in the library, sends requests to Sonarr/Radarr. It's the Overseerr + Jellyseerr
+  merge (Feb 2026; both originals are discontinued). Watchlist sync is deliberately left to the
+  Sonarr/Radarr lists above so nothing gets added twice.
+
+Preferences `arr-setup.py` enforces (override in `.env`, see `.env.example`):
+
+| | Sonarr (TV) | Radarr (film) |
+|---|---|---|
+| Quality profile | `WEB-1080p` | `HD Bluray + WEB` (both Recyclarr/TRaSH) |
+| Root folder | `/data/library/tv` | `/data/library/movies` |
+| Monitor | all episodes | movie only |
+| On add | auto-add + search | auto-add + search, once *released* |
+
+**First-time setup** (once; a rebuild repeats steps 3–4 only):
+
+1. Deploy: `pct push 210 configs/media-pipeline/docker-compose.yaml /opt/media-pipeline/docker-compose.yaml`,
+   `pct exec 210 -- bash -c 'mkdir -p /opt/seerr/config && chown -R 1000:1000 /opt/seerr && cd /opt/media-pipeline && docker compose up -d seerr'`,
+   and `asquared dns` for the new name.
+2. Open Seerr → **Jellyfin** → server `http://jellyfin-lxc.home.alexjenkinson.com:8096` → sign in as your
+   Jellyfin admin → pick libraries → **skip** the Sonarr/Radarr pages (step 4 does them).
+3. If Sonarr/Radarr have no Plex Watchlist list yet and `.env` has no `PLEX_TOKEN`: add one list in the
+   Sonarr UI (*Settings → Import Lists → + → Plex Watchlist → Authenticate with Plex.tv*).
+4. `configs/media-pipeline/run-arr-setup.sh --apply` — adopts/creates both watchlist lists with the prefs,
+   saves the token, and connects Seerr to Sonarr + Radarr.
 
 ## Mental model in one line
 

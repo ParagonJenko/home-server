@@ -5,7 +5,7 @@
 set -uo pipefail
 DOMAIN="home.alexjenkinson.com"
 CRT="/etc/nginx/certs/${DOMAIN}.crt"
-FRONTS="plex frigate sonarr radarr bazarr prowlarr qbittorrent"
+FRONTS="plex frigate sonarr radarr bazarr prowlarr qbittorrent seerr"
 G=$'\e[32m'; R=$'\e[31m'; Y=$'\e[33m'; Z=$'\e[0m'
 fails=0
 pass() { echo "${G}PASS${Z} $*"; }

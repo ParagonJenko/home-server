@@ -29,6 +29,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | Bazarr | `https://bazarr.home.alexjenkinson.com` | `192.168.1.21:6767` |
 | Prowlarr | `https://prowlarr.home.alexjenkinson.com` | `192.168.1.21:9696` |
 | qBittorrent | `https://qbittorrent.home.alexjenkinson.com` | `192.168.1.21:8080` |
+| Seerr (requests) | `https://seerr.home.alexjenkinson.com` | `192.168.1.21:5055` |
 
 ## Personal projects
 
