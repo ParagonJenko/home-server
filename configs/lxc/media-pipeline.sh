@@ -10,7 +10,8 @@ need_root
 
 CTID=210
 NS="192.168.1.4"        # the Pi — the one literal IP a config may carry (R13)
-ROOTFS_CAP=20           # GB on local-lvm (storage.md ceiling; downloads live on the pool, not here)
+ROOTFS_CAP=40           # GB on local-lvm (storage.md ceiling; downloads live on the pool, not here).
+                        # Was 20: the stack's Docker images alone reached 16 G, leaving no room to pull an update (2026-12-02).
 
 if pct status "$CTID" >/dev/null 2>&1; then
   warn "CT ${CTID} already exists — skipping create (idmap/mount re-applied below)."
@@ -70,7 +71,7 @@ pct exec "$CTID" -- chown -R 1000:1000 /opt/recyclarr /opt/qbit_manage /opt/decl
 # uid 1000, NOT root: Maintainerr v2's image is hardwired to `USER node` (uid 1000) with no PUID/PGID,
 # so /opt/maintainerr/data MUST be owned by 1000 or the server crash-loops on "Could not create or
 # access (files in) the data directory". Tdarr (uid 1000) keeps its transcode scratch on the POOL
-# (a 4K transcode needs tens of GB — never the 20 G rootfs). Both are configured in their web UIs.
+# (a 4K transcode needs tens of GB — never the 40 G rootfs). Both are configured in their web UIs.
 # /opt dirs live on the container rootfs — root-in-CT can make + chown them.
 pct exec "$CTID" -- bash -c 'mkdir -p /opt/maintainerr/data /opt/tdarr/server /opt/tdarr/configs /opt/tdarr/logs && chown -R 1000:1000 /opt/tdarr /opt/maintainerr'
 # Seerr (request front end) runs as `node` (uid 1000) with no PUID/PGID — same deal as Maintainerr.

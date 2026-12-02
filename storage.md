@@ -20,7 +20,7 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 
 | Workload | Device | Cap | Degradation at full (R7) |
 |---|---|---|---|
-| media-pipeline (LXC 210) rootfs | nuc1 local-lvm | 20 G | — |
+| media-pipeline (LXC 210) rootfs | nuc1 local-lvm | 40 G | Docker can't pull/update images; running apps keep going. Was 20 G — the stack's images alone hit 16 G (Whisper, Tdarr are multi-GB) and a Recyclarr pull failed `no space left` (2026-12-02). `GuestDiskHigh` (>85%) now warns first. |
 | plex (LXC 220) rootfs | nuc1 local-lvm | 32 G | Stops importing, keeps serving |
 | jellyfin (LXC 221) rootfs | nuc1 local-lvm | 32 G | Transcode scratch + metadata; stops caching, keeps serving direct play |
 | amp (LXC 230) rootfs | nuc1 local-lvm | TBD G | — |
