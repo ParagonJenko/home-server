@@ -59,7 +59,9 @@ is written into `~/.ssh`. To use it on a new machine:
    [[ssh-keys]]
    vault = "Home Server"
    ```
-   (Windows config: `~\.config\1Password\ssh\agent.toml`; macOS/Linux: `~/.config/1password/ssh/agent.toml`.)
+   (Windows: `%LOCALAPPDATA%\1Password\config\ssh\agent.toml` — easiest is 1Password → the SSH key item →
+   ⋮ → *Configure for SSH Agent*; macOS/Linux: `~/.config/1Password/ssh/agent.toml`.) Lock + unlock
+   1Password after editing so it reloads the file.
    Restart 1Password, then `ssh-add -l` should list the Home Server key.
 2. **Authorise the key on the box** (first time only). From a machine already in, or via the Proxmox/PBS
    console, append the public key (1Password → the SSH item → *public key*) to `/root/.ssh/authorized_keys`:
