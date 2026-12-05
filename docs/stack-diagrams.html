@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab Stack Diagrams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical explainer for the person who runs it
+   IDEA a transit map: one bold orange line carries a film from "I want it" to the TV; other systems are branch lines
+   PICTURE the media pipeline drawn large, stations as boxes, the main route in orange, storage as a colour field
+   COLOUR white / night navy, ink #10223a, sky #4fb3e8 for zones, orange #ff7a1a for the main route
+   TYPE Outfit 600 display + Inter text
+   LAYOUT sky band with title + figures, then pipeline full width; each section = text column beside or above its figure; phone stacks, wide diagrams scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e4edf7);--mute:light-dark(#4a5d76,#9fb2c8);--sky:#4fb3e8;--zone:light-dark(#e3f2fb,#12304a);--zone2:light-dark(#fff1e6,#3a2414);--card:light-dark(#ffffff,#0f2236);--edge:light-dark(#9fb6cc,#3c5a78);--or:#ff7a1a;--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1a2c,#e9f4fc)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p{font-size:17px;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Outfit,sans-serif;white-space:nowrap}
+.figs span{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--edge)}
+nav .scroll{display:flex;gap:4px;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 10px;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--or);outline:none}
+.scroll{overflow-x:auto}
+figure{margin:18px 0 0}
+.dia{overflow-x:auto;border:1px solid var(--edge);border-radius:12px;background:var(--card);padding:8px}
+.dia svg{display:block;width:100%;height:auto}
+.big svg{min-width:860px}
+.mid svg{min-width:700px}
+#d-power svg,#d-fill svg{max-width:900px;margin:0 auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+.sec{border-top:1px solid var(--edge)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.two figure{margin:0}
+ul{margin:0 0 10px;padding-left:20px;max-width:68ch}
+li{margin-bottom:4px}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--zone);padding:1px 5px;border-radius:4px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--or);vertical-align:middle;margin-right:6px}
+.key i.d{border-top:2px dashed var(--mute)}
+.key i.t{border-top:2px solid var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+/* svg parts */
+svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+svg .n rect{fill:var(--card);stroke:var(--edge);stroke-width:1.5}
+svg .n.hot rect{stroke:var(--or);stroke-width:2.5}
+svg .n.ext rect{stroke-dasharray:5 4}
+svg .n.st rect{fill:var(--zone2);stroke:var(--or)}
+svg .t{font-size:14px;font-weight:600;text-anchor:middle}
+svg .s{font-size:11.5px;fill:var(--mute);text-anchor:middle}
+svg .z rect{fill:var(--zone);stroke:none}
+svg .z text{font-family:Outfit,sans-serif;font-size:15px;font-weight:600}
+svg .zs{font-size:12px;fill:var(--mute)}
+svg .l{fill:none;stroke:var(--mute);stroke-width:1.6}
+svg .l.hot{stroke:var(--or);stroke-width:3.5}
+svg .l.d{stroke-dasharray:5 4}
+svg .lb{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+svg .lb.hot{fill:light-dark(#b34800,#ffa060);font-weight:600}
+svg .num{font-family:Outfit,sans-serif;font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
+svg .dot{fill:var(--or)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>How the homelab fits together</h1>
+    <p>Three small boxes on one UPS: <b>nuc1</b> runs media, <b>nuc2</b> runs cameras, Home Assistant and backups, and the <b>Pi</b> runs DNS and monitoring. Everything is rebuilt from this repo, the backup server and the secrets vault.</p>
+    <div class="figs">
+      <div><b>3 boxes</b><span>2 Beelink NUCs + a Raspberry Pi</span></div>
+      <div><b>~7.2 TB</b><span>media pool, 2 × 4 TB DAS</span></div>
+      <div><b>2 TB</b><span>backup disk, synced offsite</span></div>
+      <div><b>4 cameras</b><span>recorded by Frigate, 14 days</span></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="scroll">
+  <a href="#media">Media pipeline</a><a href="#boxes">Boxes</a><a href="#path">Reaching a service</a><a href="#cams">Cameras</a><a href="#watch">Monitoring</a><a href="#backup">Backups</a><a href="#power">Power</a>
+</div></nav>
+
+<section class="band" id="media">
+  <div class="wrap">
+    <h2>Media: from “I want that” to the TV, without a single file copy</h2>
+    <p>You add a title to your Plex Watchlist or Seerr. Sonarr (TV) or Radarr (films) searches through Prowlarr, sends the best release to qBittorrent, then <b>hardlinks</b> the finished file into the library. Plex and Jellyfin only ever read it. Six helpers keep the pool tidy underneath.</p>
+    <figure>
+      <div class="dia big" id="d-media"></div>
+      <div class="key"><span><i></i>the path a title takes</span><span><i class="t"></i>supporting call</span><span><i class="d"></i>outside the LAN</span></div>
+      <figcaption>All of the top row except Plex and Jellyfin runs as Docker inside LXC 210 (media-pipeline) on nuc1. Torrents and library share one <code>/data</code> mount, so an import is a hardlink, not a copy. Downloads are removed after import with a ~1 h seed goal.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap two">
+    <div>
+      <h2>Why the pool can’t fill up and break things</h2>
+      <ul>
+        <li><b>mergerfs floor:</b> each disk refuses writes 250 GB before full, even if the pool total still shows free space.</li>
+        <li><b>What happens at full:</b> qBittorrent pauses, the Arrs stop grabbing, Plex and Jellyfin keep playing.</li>
+        <li><b>Early warning:</b> <code>DiskUsageHigh</code> fires at 80% per disk (about 720 GB free).</li>
+        <li><b>Store less:</b> Maintainerr deletes big, unwatched, recent titles after 7 days; older ones only go to Discord for a human decision.</li>
+        <li><b>Store smaller:</b> Tdarr re-encodes to HEVC/AV1 at about half the size, one CPU worker, off-peak.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="dia mid" id="d-fill"></div>
+      <figcaption>Each 4 TB disk fills on its own (<code>epmfs</code>: a torrent’s files stay on one disk). Alerts come first, then the hard floor; the media library is re-fetchable, so it isn’t backed up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="boxes">
+  <div class="wrap">
+    <h2>The boxes and what runs on each</h2>
+    <p>Each workload is its own container (LXC) or VM with a disk and RAM ceiling, so one filling up can’t take its neighbours down.</p>
+    <figure>
+      <div class="dia big" id="d-boxes"></div>
+      <figcaption>Numbers are Proxmox guest IDs; the last part of each address is on 192.168.1.x. Containers get their address from a DHCP reservation, so they move between hosts without config changes.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="path">
+  <div class="wrap">
+    <h2>Reaching a service: one name, two lookups, one proxy</h2>
+    <p>Every app has a <b>front name</b> (points at Nginx) and a <b>backend name</b> (points at the container). Nginx holds the wildcard certificate, so every app gets HTTPS. Nothing is port-forwarded.</p>
+    <figure>
+      <div class="dia big" id="d-path"></div>
+      <figcaption>The Pi is the only DNS server (the router hands it out, secondary left empty). Services find each other by name, never by fixed IP, so a moved container keeps working once its reservation follows it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="cams">
+  <div class="wrap">
+    <h2>Cameras: one bridge feeds both Frigate and Home Assistant</h2>
+    <p>Eufy cameras only allow one live client, so the eufy-sdk bridge (a Home Assistant add-on) holds that connection and restreams it. Frigate detects people and objects with OpenVINO and tells Home Assistant over MQTT.</p>
+    <figure>
+      <div class="dia big" id="d-cams"></div>
+      <figcaption>If the bridge stops, every feed goes dark — that’s why <code>EufyBridgeDown</code> is a critical alert. Clips stay 14 days on nuc2’s SSD and are left out of backups on purpose.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="watch">
+  <div class="wrap">
+    <h2>Monitoring: alerts tell you; caps protect you</h2>
+    <p>The Pi scrapes every box and probes every service. Alerts go to Discord with the impact, cause, fix and where to look. Alerts only inform; disk and RAM ceilings are what actually stop damage.</p>
+    <figure>
+      <div class="dia big" id="d-watch"></div>
+      <figcaption>Monitoring sits on the Pi, not the NUCs, so it still reports when a NUC is down. The blackbox probes also watch the public business websites.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="backup">
+  <div class="wrap">
+    <h2>Backups: three copies, one of them offsite and encrypted</h2>
+    <p>The backup server (PBS) snapshots every guest to the USB disk, then rclone pushes an encrypted copy to cloud storage. Secrets live in a vault, never in git.</p>
+    <figure>
+      <div class="dia big" id="d-backup"></div>
+      <figcaption>Irreplaceable data (configs, Plex metadata, Home Assistant) gets the full treatment. Reconstructable data (the media library) and churn (camera clips) are left out on purpose.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="power">
+  <div class="wrap">
+    <h2>Power: a cut pauses the lab, it doesn’t corrupt it</h2>
+    <p>The UPS powers everything. When the battery runs low, NUT shuts down in a fixed order; power-on runs it backwards, Pi first, because nothing resolves without DNS.</p>
+    <figure>
+      <div class="dia mid" id="d-power"></div>
+      <figcaption>The order matches <code>configs/nut/README.md</code> and <code>runbooks/power-cycle.md</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer class="band sec"><div class="wrap">Drawn from the repo on 5 Dec 2026: <code>services.md</code>, <code>network.md</code>, <code>storage.md</code>, <code>configs/</code>. If the stack changes, these diagrams don’t update by themselves.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const defs=id=>`<defs><marker id="a${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker><marker id="h${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker></defs>`;
+let cur='';
+const box=(x,y,w,h,t,s='',c='')=>`<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="t" x="${x+w/2}" y="${y+(s?h/2-3:h/2+5)}">${esc(t)}</text>${s?`<text class="s" x="${x+w/2}" y="${y+h/2+14}">${esc(s)}</text>`:''}</g>`;
+const zone=(x,y,w,h,t,sub='')=>`<g class="z"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><text x="${x+14}" y="${y+24}">${esc(t)}</text>${sub?`<text class="zs" x="${x+14}" y="${y+42}">${esc(sub)}</text>`:''}</g>`;
+const ln=(pts,c='',both=false)=>{const d='M'+pts.map(p=>p.join(' ')).join('L');const m=c.includes('hot')?`h${cur}`:`a${cur}`;return `<path class="l ${c}" d="${d}" marker-end="url(#${m})"${both?` marker-start="url(#${m})"`:''}/>`};
+const lb=(x,y,t,c='',a='middle')=>`<text class="lb ${c}" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>`;
+const num=(x,y,n)=>`<circle class="dot" cx="${x}" cy="${y}" r="11"/><text class="num" x="${x}" y="${y+4.5}">${n}</text>`;
+const draw=(id,W,H,label,fn)=>{cur=id;const el=document.getElementById('d-'+id);el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${defs(id)}${fn()}</svg>`};
+
+/* 1 media pipeline */
+draw('media',1100,600,'Media pipeline: a request goes to Sonarr or Radarr, which search via Prowlarr, download with qBittorrent, hardlink into the library, and Plex and Jellyfin play it',()=>[
+  box(40,60,180,56,'Recyclarr','quality profiles (TRaSH)'),
+  box(330,60,160,56,'Prowlarr','indexer manager'),
+  box(545,60,160,56,'FlareSolverr','gets past Cloudflare'),
+  box(760,60,180,56,'Torrent indexers','public trackers','ext'),
+  box(30,220,160,60,'Watchlist · Seerr','you ask for a title','hot'),
+  box(250,220,180,60,'Sonarr · Radarr','TV · films, pick release','hot'),
+  box(510,220,170,60,'qBittorrent','download, ~1 h seed','hot'),
+  box(860,220,200,60,'Plex · Jellyfin','LXC 220 · 221 → your TV','hot'),
+  zone(30,350,1040,120,''),
+  `<text x="48" y="384" style="font:600 15px Outfit,sans-serif">mergerfs pool  /data</text>`,
+  `<text class="zs" x="48" y="406">2 × 4 TB DAS on nuc1</text>`,
+  `<text class="zs" x="48" y="424">writes stop 250 GB before full</text>`,
+  box(420,392,170,56,'/data/torrents','downloads land here','st'),
+  box(680,392,170,56,'/data/library','films/ · tv/','st'),
+  ln([[125,116],[125,160],[300,160],[300,218]]),lb(212,154,'profiles'),
+  ln([[360,218],[360,118]],'',true),lb(360,172,'search'),
+  ln([[490,88],[543,88]]),
+  ln([[705,88],[758,88]],'d'),lb(732,80,'query'),
+  ln([[190,250],[247,250]],'hot'),lb(219,240,'add','hot'),
+  ln([[430,250],[507,250]],'hot'),lb(468,240,'grab','hot'),
+  ln([[595,280],[595,330],[505,330],[505,389]],'hot'),lb(550,322,'writes','hot'),
+  ln([[590,420],[677,420]],'hot'),lb(634,410,'hardlink','hot'),
+  ln([[850,420],[960,420],[960,283]],'hot'),lb(960,330,'reads only','hot'),
+  ...[['Bazarr','subs · ffsubsync · Whisper'],['Tdarr','re-encode to HEVC/AV1'],['Maintainerr','cleanup · Discord review'],['decluttarr','clears stalled downloads'],['qbit_manage','sweeps orphan torrents']].map((b,i)=>{const x=30+i*212;return box(x,512,196,58,b[0],b[1])+ln([[x+98,510],[x+98,472]])}),
+].join(''));
+
+/* 2 fill levels */
+draw('fill',760,300,'Disk fill levels: alert at 80 percent, hard stop 250 gigabytes before full on each 4 terabyte disk',()=>{
+  const X=150,Wd=560,y1=60,y2=150,h=46,bar=(y,name,pct)=>`<text class="t" x="20" y="${y+28}" style="text-anchor:start">${name}</text><rect x="${X}" y="${y}" width="${Wd}" height="${h}" rx="6" fill="var(--zone)"/><rect x="${X}" y="${y}" width="${Wd*pct}" height="${h}" rx="6" fill="var(--sky)"/><text class="lb" x="${X+Wd*pct-8}" y="${y+28}" text-anchor="end">example fill</text>`;
+  const a=X+Wd*.8,f=X+Wd*(1-.25/4);
+  return [bar(y1,'disk 1',.62),bar(y2,'disk 2',.7),
+    `<line x1="${a}" y1="40" x2="${a}" y2="${y2+h+16}" stroke="var(--or)" stroke-width="2" stroke-dasharray="5 4"/>`,
+    `<line x1="${f}" y1="40" x2="${f}" y2="${y2+h+16}" stroke="var(--ink)" stroke-width="2.5"/>`,
+    `<rect x="${f}" y="${y1}" width="${X+Wd-f}" height="${h}" fill="var(--ink)" opacity=".18"/><rect x="${f}" y="${y2}" width="${X+Wd-f}" height="${h}" fill="var(--ink)" opacity=".18"/>`,
+    lb(a-6,32,'80% · DiskUsageHigh alert','hot','end'),lb(f+4,32,'250 GB floor','', 'start'),
+    `<text class="s" x="${X}" y="${y2+h+36}" style="text-anchor:start">0</text><text class="s" x="${X+Wd}" y="${y2+h+36}" style="text-anchor:end">4 TB</text>`,
+    lb(X,268,'Past the floor: qBittorrent pauses, Arrs stop grabbing, Plex and Jellyfin keep serving.','','start')].join('')});
+
+/* 3 boxes */
+draw('boxes',1100,580,'Hosts: nuc1 runs media, proxy and apps; nuc2 runs Frigate, Home Assistant, PBS and the tunnel; the Pi runs DNS and monitoring; all on one switch and one UPS',()=>[
+  zone(20,20,440,380,'nuc1 · Beelink S13 · .2','media + apps'),
+  box(40,72,195,54,'210 media-pipeline','Arrs + qBit · .21','hot'),
+  box(245,72,195,54,'240 Nginx','TLS proxy · .20'),
+  box(40,136,195,54,'220 Plex','.22'),
+  box(245,136,195,54,'221 Jellyfin','Quick Sync · .26'),
+  box(40,200,195,54,'230 AMP','game servers · .23'),
+  box(245,200,195,54,'260 property-finder','personal project · .27'),
+  box(40,300,400,62,'2 × 4 TB DAS (USB)','mergerfs → /mnt/media, bound into 210 · 220 · 221','st'),
+  ln([[240,298],[240,256]]),
+  zone(480,20,380,380,'nuc2 · Beelink S12 Pro · .3','cameras, home, backups'),
+  box(500,72,165,54,'111 Frigate','NVR · .24'),
+  box(675,72,165,54,'VM 910 Home Assistant','.25'),
+  box(500,136,165,54,'VM 900 PBS','backups · .5'),
+  box(675,136,165,54,'112 cloudflared','HA-MCP tunnel'),
+  box(500,300,340,62,'2 TB USB HDD','PBS datastore (passed to VM 900)','st'),
+  ln([[582,298],[582,192]]),
+  zone(880,20,200,380,'Pi · .4','DNS + monitoring'),
+  box(895,72,170,48,'AdGuard','the only DNS'),
+  box(895,130,170,48,'Prometheus','metrics'),
+  box(895,188,170,48,'Alertmanager','→ Discord'),
+  box(895,246,170,48,'Grafana','dashboards'),
+  `<rect x="20" y="440" width="1060" height="44" rx="8" fill="var(--zone)"/><text class="t" x="550" y="467">Managed switch → ISP router .1 (DHCP hands out the Pi as DNS)</text>`,
+  `<rect x="20" y="510" width="1060" height="44" rx="8" fill="var(--zone2)" stroke="var(--or)"/><text class="t" x="550" y="537">UPS powers both NUCs, the DAS, the Pi and the USB HDD · NUT for ordered shutdown</text>`,
+  ln([[240,400],[240,438]],'',true),ln([[670,400],[670,438]],'',true),ln([[980,400],[980,438]],'',true),
+].join(''));
+
+/* 4 request path */
+draw('path',1100,380,'Reaching a service: the device asks AdGuard for the front name, connects to Nginx over HTTPS, Nginx looks up the backend name and forwards to the container',()=>[
+  box(20,110,170,64,'Phone / laptop','on the LAN or Tailscale','hot'),
+  box(300,110,190,64,'AdGuard on the Pi','resolves *.home names'),
+  box(600,110,190,64,'Nginx · LXC 240','.20 · wildcard TLS','hot'),
+  box(890,110,190,64,'Plex · LXC 220','plex-lxc:32400','hot'),
+  ln([[190,128],[297,128]]),num(244,100,1),lb(244,82,'plex.home…?'),
+  ln([[297,156],[192,156]]),lb(244,176,'→ .20'),
+  ln([[105,174],[105,240],[695,240],[695,177]],'hot'),num(400,240,2),lb(400,268,'HTTPS to .20','hot'),
+  ln([[600,128],[493,128]]),num(546,100,3),lb(546,82,'plex-lxc…?'),
+  ln([[493,156],[598,156]]),lb(546,176,'→ .22'),
+  ln([[790,142],[887,142]],'hot'),num(838,112,4),lb(838,166,'plain HTTP','hot'),
+  box(20,300,500,56,'From outside: Tailscale onto the LAN','no ports open on the router','ext'),
+  box(580,300,500,56,'Cloudflare tunnel (LXC 112)','exposes only the HA-MCP endpoint, not HA’s login','ext'),
+].join(''));
+
+/* 5 cameras */
+draw('cams',1100,330,'Cameras: four Eufy cameras connect to the eufy-sdk bridge in Home Assistant, which restreams to Frigate; Frigate detects objects and sends MQTT events to Home Assistant',()=>[
+  ...['living room','kitchen','bedroom','basement'].map((c,i)=>box(20,30+i*64,150,50,'cam-'+c.split(' ')[0],'.'+(30+i))+ln([[170,55+i*64],[230,55+i*64],[230,150],[272,150]])),
+  box(275,110,210,80,'eufy-sdk bridge','HA add-on · holds the one','hot'),
+  `<text class="s" x="380" y="179">P2P link per camera</text>`,
+  box(580,110,200,80,'Frigate · LXC 111','go2rtc + OpenVINO','hot'),
+  box(880,40,200,64,'Home Assistant','VM 910 · automations'),
+  box(880,196,200,64,'14 days of clips','nuc2 SSD · 260 G cap','st'),
+  ln([[485,150],[577,150]],'hot'),lb(531,140,'RTSP :8554','hot'),
+  ln([[780,130],[830,130],[830,72],[877,72]],'hot'),lb(830,112,'MQTT events','hot'),
+  ln([[780,170],[830,170],[830,228],[877,228]]),lb(830,192,'records'),
+  ln([[380,108],[380,72],[877,72]],'d'),lb(560,64,'live view in HA'),
+  lb(20,312,'P2P = the camera’s own encrypted link; only one client can hold it, so the phone app can’t live-view at the same time.','','start'),
+].join(''));
+
+/* 6 monitoring */
+draw('watch',1100,320,'Monitoring: exporters and probes feed Prometheus on the Pi; Alertmanager sends alerts through a relay to Discord; Grafana shows dashboards',()=>[
+  box(20,30,240,58,'node_exporter','Pi, nuc1, nuc2, PBS'),
+  box(20,104,240,58,'blackbox probes','every service + public sites'),
+  box(20,178,240,58,'SMART · thin pool · speedtest','disk health, internet'),
+  box(20,252,240,58,'pve-exporter','guest disk + RAM'),
+  box(370,130,180,70,'Prometheus','Pi · scrapes + rules','hot'),
+  box(650,130,180,70,'Alertmanager','groups alerts','hot'),
+  box(900,130,180,70,'Discord','colour by severity','hot'),
+  box(650,250,180,56,'Grafana','dashboards'),
+  ...[59,133,207,281].map(y=>ln([[260,y],[315,y],[315,165],[367,165]])),
+  ln([[550,165],[647,165]],'hot'),lb(598,155,'firing','hot'),
+  ln([[830,165],[897,165]],'hot'),lb(864,155,'alert-relay','hot'),
+  ln([[460,200],[460,278],[647,278]]),lb(550,270,'queries'),
+  lb(560,40,'e.g. DiskUsageHigh · GuestMemoryHigh · ServiceDown','','start'),
+  lb(560,60,'EufyBridgeDown · TLSCertExpiringSoon · PBSDatastoreFull','','start'),
+].join(''));
+
+/* 7 backups */
+draw('backup',1100,330,'Backups: guests back up to PBS on the USB disk, then an encrypted copy syncs to cloud storage; secrets live in an off-box vault; media and camera clips are excluded',()=>[
+  box(20,60,220,80,'Every guest','configs, Plex metadata, HA','hot'),
+  box(330,60,200,80,'PBS · VM 900','nightly, deduplicated','hot'),
+  box(620,60,200,80,'2 TB USB HDD','keep 7 daily · 4 weekly · 6 monthly','st'),
+  box(890,60,190,80,'Cloud storage','encrypted, offsite','hot ext'),
+  ln([[240,100],[327,100]],'hot'),lb(284,90,'snapshot','hot'),
+  ln([[530,100],[617,100]],'hot'),lb(574,90,'stores','hot'),
+  ln([[820,100],[887,100]],'hot'),lb(854,90,'rclone crypt','hot'),
+  num(130,165,1),num(720,165,2),num(985,165,3),
+  box(20,230,330,64,'Left out on purpose','media library (re-fetchable) · camera clips','ext'),
+  box(400,230,300,64,'This repo (public, no secrets)','how to rebuild every box'),
+  box(750,230,330,64,'Secrets vault (off-box)','tokens, keys, the crypt password'),
+  lb(550,214,'Rebuild = repo + PBS + vault, on any hardware'),
+].join(''));
+
+/* 8 power */
+draw('power',820,250,'Power-cut sequence: the UPS takes over, then NUT stops services, then storage, then DNS last; power-on runs backwards',()=>{
+  const st=[['Power cut','UPS takes over'],['1 Services','containers + VMs stop'],['2 Storage','pools unmount cleanly'],['3 DNS last','Pi shuts down']];
+  return st.map((s,i)=>box(20+i*200,40,180,64,s[0],s[1],i?'':'hot')+(i<3?ln([[200+i*200,72],[218+i*200,72]],'hot'):'')).join('')+
+  `<path class="l" d="M760 130 L760 160 L80 160 L80 190" marker-end="url(#apower)"/>`+lb(420,152,'power-on runs the other way')+
+  box(20,192,780,46,'Pi (DNS) → storage → nuc hosts → guests in start order','')
+});
+}
+</script>
+</body>
+</html>
