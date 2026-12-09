@@ -80,6 +80,7 @@ scrape_configs:
       - { targets: ['https://staging-admin.adoptdontshop.app/'], labels: { service: ads-admin-staging } }
       - { targets: ['https://creatrgrid.com/'], labels: { service: cg-site } }
       - { targets: ['https://staging.creatrgrid.com/'], labels: { service: cg-site-staging } }
+      - { targets: ['https://wellybootgames.com/'], labels: { service: wb-site } }
     relabel_configs:
       - { source_labels: [__address__], target_label: __param_target }
       - { source_labels: [service],     target_label: instance }
