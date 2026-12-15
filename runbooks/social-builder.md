@@ -97,5 +97,5 @@ posts appear in Social Publisher under **Needs approval**; failed drafts show th
 | `WARNING: pip install failed` | `pct exec 113 -- runuser -u social-builder -- /opt/social-generator/.venv/bin/pip install -r /opt/social-generator/requirements.txt` to see why |
 | `timed out after 50m` (exit 124) | Many/long video drafts. Raise `SOCIAL_BUILDER_TIMEOUT` or lower `SOCIAL_BUILDER_LIMIT` in the env file |
 | `A previous run is still going` every time | A stuck run: `pct exec 113 -- systemctl status social-builder`; `systemctl stop social-builder` |
-| Rootfs filling (`GuestDiskHigh`) | Lower `SOCIAL_BUILDER_KEEP_DAYS`, or delete `/var/lib/social-builder/out-drafts/*/` (keep `.publisher.json`) |
+| Rootfs filling (`GuestDiskHigh`) | Built drafts are deleted at once (`pull.py --clean`) and failed ones after 24 hours, so this means many failed drafts: read the journal, fix them in the app, or delete `/var/lib/social-builder/out-drafts/*/` (keep `.publisher.json`) |
 | `SocialBuilderStale` | `pct status 113`; timer enabled? metric cron on nuc2: `/usr/local/bin/social-builder-metrics.sh 113` |
