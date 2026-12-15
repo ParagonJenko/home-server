@@ -20,6 +20,7 @@ The service map and the Nginx routing table. Every proxied service has two DNS n
 | property-finder (personal project) | nuc1 | LXC 260 | 3000 (UI), 3001 (API) | via front name (UI; it proxies `/api` itself) |
 | Frigate | nuc2 | LXC 111 | 8971 (auth UI), 5000 (**unauth — never expose**) | via front name |
 | cloudflared (HA-MCP tunnel) | nuc2 | LXC 112 | — (outbound tunnel only; exposes the HA-MCP endpoint, not HA's UI) | — |
+| social-builder (builds Social Publisher drafts; systemd timer, every 30 min) | nuc2 | LXC 113 | — (outbound only: `social.ideasquared.co.uk` + GitHub; `runbooks/social-builder.md`) | — |
 | Home Assistant | nuc2 | VM 910 | 80 | — (direct; serves on :80 from a restored config, HAOS default is 8123) |
 | PBS | nuc2 | VM 900 | 8007 | — |
 | AdGuard | pi | — | 53 (DNS), 8081 (admin) | — |

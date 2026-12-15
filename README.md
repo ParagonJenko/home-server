@@ -60,8 +60,10 @@ configs/          The runnable definitions (run the file; don't retype from docs
   monitoring/     Alert rules + host exporters (thin-pool, SMART)
   nut/            UPS / graceful-shutdown config
   ollama/         Local LLM inference (future, optional)
+  social-builder/ Social Publisher draft builder (LXC 113: wrapper + systemd timer + env template)
 runbooks/         Operational procedures (run on a live system, not during the build)
   power-cycle.md  Safely power the homelab off and back on (cable management, moves)
+  social-builder.md  Social builder: set up, check, troubleshoot
 ```
 
 ## Rules of the repo

@@ -36,6 +36,8 @@ You do **not** hand-apply container config over SSH. Container builds are define
 | LXC 240 nginx (.20) | nuc1 | reverse proxy (every front name → here) |
 | LXC 260 property-finder (.27) | nuc1 | personal project |
 | LXC 111 frigate (.24) | nuc2 | NVR (port 5000 is unauth — never expose) |
+| LXC 112 cloudflared | nuc2 | HA-MCP tunnel (outbound only) |
+| LXC 113 social-builder | nuc2 | builds Social Publisher drafts every 30 min (systemd timer, outbound only) |
 | VM 900 pbs (.5) / VM 910 HAOS (.25) | nuc2 | backups / Home Assistant |
 
 ## Building / rebuilding a guest (configs are files, not clicks — R19)
@@ -43,7 +45,7 @@ You do **not** hand-apply container config over SSH. Container builds are define
 - Host base, storage, and the container template are the **stage** scripts, run in order from the repo
   root: `configs/lxc/stage-a-host-setup.sh` → `stage-b-storage.sh` → `stage-c-template.sh`.
 - Each service container has its own build script: `configs/lxc/<service>.sh` (e.g. `media-pipeline.sh`,
-  `nginx.sh`, `plex.sh`, `jellyfin.sh`, `frigate.sh`, `property-finder.sh`). They **source siblings** (`_template.sh`,
+  `nginx.sh`, `plex.sh`, `jellyfin.sh`, `frigate.sh`, `property-finder.sh`, `social-builder.sh`). They **source siblings** (`_template.sh`,
   `_idmap.sh`, `_install-docker.sh`, `_tailscale-tun.sh`, `_require_filled.sh`, `_requires_mount.sh`) by
   relative path — **run them from the repo root**.
 - VMs: `configs/homeassistant/haos-vm.sh` (HAOS 910); PBS in `configs/pbs/`.
