@@ -250,3 +250,27 @@ groups:
           cause: "{{ $labels.name }} memory at {{ $value | humanize }}% of its allocation for 15m."
           fix: "Diagnose + raise, per runbooks/alerts.md → GuestMemoryHigh: pct exec {{ $labels.id }} docker stats to find the hog; raise the ceiling (pct set <id> --memory <MB>) and/or cap the greedy container (mem_limit). Record the new size in storage.md + the create script."
           where: "Grafana → Proxmox guests → Guest memory %. Runbook runbooks/alerts.md. Guest {{ $labels.name }}."
+
+      - alert: SocialBuilderFailing       # social-builder (LXC 113) runs keep exiting non-zero, or can't update
+        # Gauges hold their value until the next run (every 30m), so `for: 55m` = two runs in a row. One
+        # failed draft is shown on the draft in Social Publisher and clears on the next run — not paged here.
+        expr: social_builder_last_exit_code != 0 or social_builder_update_ok == 0
+        for: 55m
+        labels: { severity: warning }
+        annotations:
+          summary: "social-builder runs failing or not updating"
+          impact: "Drafts written in Social Publisher are not being built — they wait in the queue (nothing is lost, nothing is posted)."
+          cause: "The last social-builder runs exited non-zero (1 = a draft failed or the app was unreachable, 2 = bad setting/key, 124 = timed out), or git pull / pip install failed (update_ok 0)."
+          fix: "On nuc2: pct exec 113 -- journalctl -u social-builder -n 80 --no-pager. Exit 2 = fill PUBLISHER_IMPORT_KEY (build scope); 401/403 = make a new build key. runbooks/social-builder.md → Troubleshoot."
+          where: "nuc2, LXC 113 (social-builder). Runbook runbooks/social-builder.md."
+
+      - alert: SocialBuilderStale         # the timer/CT stopped: no fresh run metric
+        expr: time() - social_builder_last_run_timestamp_seconds > 7200   # >2h; it runs every 30m
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "social-builder hasn't run in over 2h"
+          impact: "Drafts in Social Publisher are not being built until it runs again."
+          cause: "No fresh run metric from LXC 113 in over 2h — the CT is down, the timer is disabled, or the nuc2 copy cron stopped."
+          fix: "On nuc2: pct status 113; pct exec 113 -- systemctl list-timers social-builder.timer; /usr/local/bin/social-builder-metrics.sh 113 by hand (cron in /etc/cron.d/social-builder-metrics)."
+          where: "nuc2, LXC 113 (social-builder). Runbook runbooks/social-builder.md."

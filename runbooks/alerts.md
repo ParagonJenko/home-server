@@ -33,6 +33,8 @@ warning**, **green = resolved** — so you can tell at a glance whether one need
 | InternetSpeedLow | 🟧 warn | no | Confirm by hand; often congestion/a big download |
 | SpeedtestStale | 🟧 warn | soon | Re-run speedtest.sh / check the Ookla CLI |
 | ArrHealthIssue | 🟧 warn | maybe | Read the Arr's System → Status |
+| SocialBuilderFailing | 🟧 warn | soon | Read the social-builder journal; usually the build key |
+| SocialBuilderStale | 🟧 warn | soon | CT 113 down or its timer/metric cron stopped |
 
 ---
 
@@ -193,6 +195,19 @@ check `crontab -l` has the 2h entry and the Ookla CLI is installed (`speedtest -
 Sonarr/Radarr/Prowlarr is self-reporting a health problem (indexer down, download client unreachable,
 root folder missing, update available…). Open the app → System → Status to read it:
 `https://<app>.home.alexjenkinson.com`.
+
+## SocialBuilderFailing
+Two social-builder runs in a row (LXC 113, nuc2) exited non-zero, or the generator couldn't update
+(`git pull` / `pip install`). Drafts wait in Social Publisher's queue; nothing is lost or posted. One
+failed draft alone doesn't fire this — its reasons are on the draft in the app.
+`pct exec 113 -- journalctl -u social-builder -n 80 --no-pager`, then
+[`social-builder.md`](social-builder.md) → Troubleshoot (exit 2 / 401 / 403 = the build key).
+
+## SocialBuilderStale
+No social-builder run metric in over 2h. On nuc2: `pct status 113`;
+`pct exec 113 -- systemctl list-timers social-builder.timer`; run
+`/usr/local/bin/social-builder-metrics.sh 113` by hand (cron: `/etc/cron.d/social-builder-metrics`).
+See [`social-builder.md`](social-builder.md).
 
 ---
 

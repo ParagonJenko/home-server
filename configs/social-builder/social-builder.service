@@ -1,0 +1,18 @@
+[Unit]
+Description=Build queued Social Publisher drafts (social-generator pull.py)
+Documentation=https://github.com/ParagonJenko/home-server/blob/main/runbooks/social-builder.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=social-builder
+Group=social-builder
+ExecStart=/opt/social-builder/run.sh
+# run.sh kills pull.py at SOCIAL_BUILDER_TIMEOUT (50m); this is the backstop for the wrapper itself.
+TimeoutStartSec=1h
+SyslogIdentifier=social-builder
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full

@@ -65,6 +65,9 @@ configs/pi/adguard.creds
 # Personal-project per-box files (Discord webhooks)
 configs/property-finder/config.yaml
 
+# social-builder: Social Publisher build import key
+configs/social-builder/social-builder.env
+
 # Home Assistant bearer token rendered for Prometheus
 configs/pi/prometheus/ha_token
 **/prometheus/ha_token

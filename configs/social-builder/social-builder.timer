@@ -1,0 +1,11 @@
+[Unit]
+Description=Build queued Social Publisher drafts every 30 minutes
+
+[Timer]
+OnCalendar=*:00/30
+RandomizedDelaySec=60
+# A run missed while the CT was off runs once at boot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
