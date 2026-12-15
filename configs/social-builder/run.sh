@@ -84,13 +84,15 @@ if [ ! -x "$VENV/bin/python" ] || [ "$(cat "$REQ_HASH" 2>/dev/null)" != "$want" 
   fi
 fi
 
-# ---- tidy old build folders (R6: the rootfs is capped; a video leaves every frame as a PNG) ----
+# ---- tidy old build folders: backstop to pull.py --clean (R6: the rootfs is capped) ----
 mkdir -p "$WORK"
 find "$WORK" -mindepth 1 -maxdepth 1 -type d -mtime +"$KEEP_DAYS" -exec rm -rf {} +
 
 # ---- build ----
 cd "$APP" || finish 1
-timeout --kill-after=60s "$RUN_TIMEOUT" "$VENV/bin/python" pull.py --limit "$LIMIT" --out "$WORK" "$@"
+# --clean: a draft's folder is deleted as soon as the app has its post; a failed draft's folder is kept
+# for 24 hours (for the journal's reasons), then deleted at the start of a later run.
+timeout --kill-after=60s "$RUN_TIMEOUT" "$VENV/bin/python" pull.py --clean --limit "$LIMIT" --out "$WORK" "$@"
 rc=$?
 [ "$rc" -eq 124 ] && echo "ERROR: pull.py timed out after $RUN_TIMEOUT; its drafts are offered again when their claim ends."
 echo "social-builder: pull.py exit $rc (update_ok=$update_ok)"
