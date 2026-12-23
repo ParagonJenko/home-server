@@ -120,7 +120,7 @@ case "$STEP" in
     awk "BEGIN{exit !(${fail1:-0}<=${fail0:-0})}" && yes_ "no new failed Discord deliveries"            || no_ "Discord delivery FAILED (failed ${fail0} -> ${fail1}) — bad webhook URL; see: docker compose logs alertmanager"
     ;;
   I2)
-    # Guardrails are per host: the media pool + containers 210/220 live on NUC-1 only, so on
+    # Guardrails are per host: the media pool + containers 210/221 live on NUC-1 only, so on
     # a host without them these report "n/a", not FAIL.
     # R9: no container rootfs on the media pool
     grep -h '^rootfs:' /etc/pve/lxc/*.conf 2>/dev/null | grep -qi 'media' \
@@ -154,8 +154,8 @@ case "$STEP" in
     # R13: no UNEXPECTED literal IPs in configs/. Allowed: the Pi resolver (.4, the documented
     # exception), gateway (.1), localhost, public DNS 1.1.1.1 (install-time + AdGuard upstream),
     # network CIDRs, and the static-infra bootstrap IPs reached before DNS is guaranteed
-    # (NUCs .2/.3, PBS .5, HA .25, Plex custom-URL .22).
-    ALLOW="127.0.0.1 1.1.1.1 192.168.1.1 192.168.1.4 192.168.1.0 100.64.0.0 192.168.1.2 192.168.1.3 192.168.1.5 192.168.1.22 192.168.1.25"
+    # (NUCs .2/.3, PBS .5, HA .25).
+    ALLOW="127.0.0.1 1.1.1.1 192.168.1.1 192.168.1.4 192.168.1.0 100.64.0.0 192.168.1.2 192.168.1.3 192.168.1.5 192.168.1.25"
     badip=""
     while IFS= read -r ip; do
       case " $ALLOW " in *" $ip "*) continue;; esac

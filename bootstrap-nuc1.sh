@@ -29,8 +29,8 @@ confirm "Is the Pi's DNS up (Stage D done)?" || { echo "Run ./bootstrap-pi.sh, t
 ask PI_IP "The Pi's IP (planned — built in Stage D, now up; press Enter for the default)" 192.168.1.4
 run ./configs/lxc/media-pipeline.sh                # E1
 pause "Inside LXC 210: ./configs/lxc/_install-docker.sh, push the compose, up -d, then arr-setup.py"
-run ./configs/lxc/plex.sh                          # E2
-pause "Sign in to Plex; add libraries at /library/movies and /library/tv"
+run ./configs/lxc/jellyfin.sh                      # E5
+pause "Reserve Jellyfin's IP + push DNS, then: python3 configs/jellyfin/setup-jellyfin.py --apply"
 run ./configs/lxc/nginx.sh                         # E3
 run ./configs/lxc/amp.sh                           # E4
 

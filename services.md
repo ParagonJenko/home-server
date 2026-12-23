@@ -14,7 +14,6 @@ The service map and the Nginx routing table. Every proxied service has two DNS n
 | Maintainerr | nuc1 | LXC 210 | 6246 | reached directly (add a front name later) |
 | Tdarr | nuc1 | LXC 210 | 8265 (UI), 8266 (node) | reached directly |
 | maintainerr-keeper (Discord bot) | nuc1 | LXC 210 | — (outbound gateway only) | — |
-| Plex | nuc1 | LXC 220 | 32400 | via front name |
 | Jellyfin | nuc1 | LXC 221 | 8096 | via front name |
 | AMP | nuc1 | LXC 230 | TBD | — |
 | property-finder (personal project) | nuc1 | LXC 260 | 3000 (UI), 3001 (API) | via front name (UI; it proxies `/api` itself) |
@@ -37,7 +36,6 @@ Routes by `Host:` header. Backends are addressed by name, through the Pi resolve
 
 | Front name | → Nginx routes to |
 |---|---|
-| `plex.home.alexjenkinson.com` | `plex-lxc.home.alexjenkinson.com:32400` |
 | `jellyfin.home.alexjenkinson.com` | `jellyfin-lxc.home.alexjenkinson.com:8096` |
 | `frigate.home.alexjenkinson.com` | `frigate-lxc.home.alexjenkinson.com:8971` |
 | `sonarr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:8989` |

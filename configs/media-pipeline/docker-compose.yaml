@@ -116,13 +116,13 @@ services:
     restart: unless-stopped
 
   # Maintainerr — watch-based library cleanup (R26: media is reconstructable). Rules like "delete
-  # movies unwatched 90d" run against Plex + Radarr/Sonarr; it only calls their APIs, so it needs NO
+  # movies unwatched 90d" run against Jellyfin + Radarr/Sonarr; it only calls their APIs, so it needs NO
   # /data mount. Configure rules in its UI (:6246). storage.md.
-  # v2's image runs as `USER node` (uid 1000, no PUID/PGID): the host dir behind /opt/data MUST be
+  # The image runs as `USER node` (uid 1000, no PUID/PGID): the host dir behind /opt/data MUST be
   # chowned to 1000 (media-pipeline.sh does it) or the server crash-loops on "Could not ... access
   # (files in) the data directory".
   maintainerr:
-    image: ghcr.io/jorenn92/maintainerr@sha256:bee84707edaf589cda3d18b6813cbfe3a137b52786210c3a28190e10910c1240  # main channel — pinned by digest (was :latest; see runbooks/media-pool-full.md)
+    image: ghcr.io/maintainerr/maintainerr@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f  # 3.34.0 — pinned by digest; 3.x is the first with Jellyfin support
     environment: { TZ: "Europe/London" }
     volumes: [ /opt/maintainerr/data:/opt/data ]
     ports: [ "6246:6246" ]

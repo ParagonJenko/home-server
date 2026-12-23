@@ -21,7 +21,6 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 
 | Tool | URL | Direct backend |
 |---|---|---|
-| Plex | `https://plex.home.alexjenkinson.com` | `192.168.1.22:32400` |
 | Jellyfin | `https://jellyfin.home.alexjenkinson.com` | `192.168.1.26:8096` |
 | Frigate | `https://frigate.home.alexjenkinson.com` | `192.168.1.24:8971` |
 | Sonarr | `https://sonarr.home.alexjenkinson.com` | `192.168.1.21:8989` |
@@ -55,7 +54,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | `.6` / `.7` | switch / access point |
 | `.20` | nginx (every front name resolves here) |
 | `.21` | media-pipeline (Arrs + qBittorrent) |
-| `.22` / `.23` / `.24` | plex / amp / frigate |
+| `.23` / `.24` | amp / frigate |
 | `.25` | home assistant |
 | `.26` | jellyfin |
 | `.27` / `.28` | property-finder / obsidian-sync |

@@ -9,7 +9,7 @@ opens the top match, Esc clears). Edit `index.html` to add/remove links — it's
 
 The `start.home` server block is in `homelab.conf`, so BOTH the config and the static files need to
 land on the proxy — copying only `index.html` leaves Nginx with no `start.home` block, and the
-request falls through to the first HTTPS site (Plex).
+request falls through to the first HTTPS site (Jellyfin).
 
 1. **Deploy the Nginx config** (this carries the new `start.home` server block). From `root@nuc1`
    (Nginx is LXC 240 on nuc1):

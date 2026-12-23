@@ -225,7 +225,6 @@
     <details class="group" open>
       <summary class="group-label">🎬 Media</summary>
       <div class="grid">
-        <a class="card" href="https://plex.home.alexjenkinson.com" data-svc="plex"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" data-light="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex-light.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>P</span></span><span class="meta"><span class="name">Plex</span><span class="host">plex.home</span></span></a>
         <a class="card" href="https://jellyfin.home.alexjenkinson.com" data-svc="jellyfin"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>J</span></span><span class="meta"><span class="name">Jellyfin</span><span class="host">jellyfin.home</span></span></a>
         <a class="card" href="https://seerr.home.alexjenkinson.com" data-svc="seerr" data-q="seerr requests request discover watchlist seerr.home"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/seerr.svg" loading="lazy" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyseerr.svg'}else{this.style.display='none';this.nextElementSibling.hidden=false}"><span class="ltr" hidden>Se</span></span><span class="meta"><span class="name">Seerr (requests)</span><span class="host">seerr.home</span></span></a>
         <a class="card" href="https://sonarr.home.alexjenkinson.com" data-svc="sonarr"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>S</span></span><span class="meta"><span class="name">Sonarr</span><span class="host">sonarr.home</span></span></a>
@@ -290,7 +289,7 @@
       <summary class="group-label">⌨️ SSH — click to copy</summary>
       <div class="grid">
         <button type="button" class="card ssh" data-copy="ssh pi" data-q="ssh pi raspberry 192.168.1.4 dns adguard monitoring prometheus grafana"><span class="badge badge-emoji"><span class="emo">🍓</span><span class="ltr">PI</span></span><span class="meta"><span class="name">ssh pi</span><span class="host">.4 · DNS, Grafana</span></span></button>
-        <button type="button" class="card ssh" data-copy="ssh nuc1" data-q="ssh nuc1 192.168.1.2 proxmox media plex jellyfin nginx"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">N1</span></span><span class="meta"><span class="name">ssh nuc1</span><span class="host">.2 · media, nginx</span></span></button>
+        <button type="button" class="card ssh" data-copy="ssh nuc1" data-q="ssh nuc1 192.168.1.2 proxmox media jellyfin nginx"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">N1</span></span><span class="meta"><span class="name">ssh nuc1</span><span class="host">.2 · media, nginx</span></span></button>
         <button type="button" class="card ssh" data-copy="ssh nuc2" data-q="ssh nuc2 192.168.1.3 proxmox frigate home assistant pbs"><span class="badge badge-emoji"><span class="emo">🖥️</span><span class="ltr">N2</span></span><span class="meta"><span class="name">ssh nuc2</span><span class="host">.3 · Frigate, HA</span></span></button>
         <button type="button" class="card ssh" data-copy="ssh pbs" data-q="ssh pbs backup 192.168.1.5"><span class="badge badge-emoji"><span class="emo">💾</span><span class="ltr">PB</span></span><span class="meta"><span class="name">ssh pbs</span><span class="host">.5 · backups</span></span></button>
         <button type="button" class="card ssh" data-copy="ssh ha" data-q="ssh ha home assistant 192.168.1.25 22222"><span class="badge badge-emoji"><span class="emo">🏠</span><span class="ltr">HA</span></span><span class="meta"><span class="name">ssh ha</span><span class="host">.25 · port 22222</span></span></button>
@@ -447,7 +446,7 @@
   }
   tick(); setInterval(tick, 10000);
 
-  // Dark-mode icons: some logos (X, GitHub, TikTok, Plex, Proxmox, Frigate) are black by default,
+  // Dark-mode icons: some logos (X, GitHub, TikTok, Proxmox, Frigate) are black by default,
   // so swap to their light variant whenever the page is dark.
   (function(){
     var imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-light]'));

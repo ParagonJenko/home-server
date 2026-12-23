@@ -1,7 +1,7 @@
 # Application exporters
 
 The base monitoring (node_exporter, blackbox, SMART) watches the *infrastructure*. These exporters
-add *application* visibility — what's happening inside Proxmox, Plex, the Arrs, PBS, etc. They run as
+add *application* visibility — what's happening inside Proxmox, the Arrs, PBS, etc. They run as
 containers in the Pi stack (`configs/pi/docker-compose.yaml`), all on host networking, each scraped by
 Prometheus. **Every credential lives in the gitignored `configs/pi/.env`** (chmod 600) — never commit
 one (R21). After editing `.env`: `cd /opt/pi-stack && docker compose up -d` to restart the exporter.
@@ -20,7 +20,7 @@ cd ~/home-server && git pull
 ```
 
 How it works per item:
-- It first reads what it can off the boxes (Plex token, the three Arr API keys, the qBit + AdGuard
+- It first reads what it can off the boxes (the three Arr API keys, the qBit + AdGuard
   **usernames**) and offers each as a `[suggestion]` — press **Enter** to accept, type to override, or
   leave blank to skip.
 - **PVE and PBS tokens:** it asks whether to create/rotate the monitoring token now; on yes it creates it
@@ -65,9 +65,9 @@ PVE_VERIFY_SSL=false
 
 ---
 
-## Media stack — qBittorrent, Arrs (+ Plex, see note)  ✅
+## Media stack — qBittorrent, Arrs  ✅
 
-Exporters scraping services in LXC 210/220 over the LAN.
+Exporters scraping services in LXC 210 over the LAN.
 
 | Exporter | Port | `.env` keys | Gives |
 |---|---|---|---|
@@ -79,33 +79,8 @@ Exporters scraping services in LXC 210/220 over the LAN.
 **Getting the keys:** qBittorrent — its WebUI login. Arrs — each app → Settings → General → API Key.
 (`gather-exporter-creds.sh` reads the Arr keys for you.)
 
-**Dashboard:** Grafana → **Media stack** (Downloads / Library automation sections; Plex section fills in once Plex is wired — see below).
+**Dashboard:** Grafana → **Media stack** (Downloads / Library automation sections).
 **Alert:** `ArrHealthIssue` (warning) fires when Sonarr/Radarr/Prowlarr reports a self-health problem.
-
-### Plex — runs on nuc1, not the Pi ⚠️
-
-The common Plex exporter image (`jsclayton/prometheus-plex-exporter`) is **amd64-only**, and the Pi is
-**arm64**, so it can't run in the Pi stack. Run it on an **amd64 box next to Plex** instead — the Plex
-LXC (220) on nuc1. Add this service to **LXC 220's** docker compose (not the Pi's):
-
-```yaml
-  plex-exporter:
-    image: ghcr.io/jsclayton/prometheus-plex-exporter:latest
-    network_mode: host                     # binds :9000 on the Plex LXC
-    environment:
-      PLEX_SERVER: http://localhost:32400
-      PLEX_TOKEN: <your Plex token>         # the wizard still collects PLEX_TOKEN into the Pi .env
-    restart: unless-stopped
-```
-
-Then add a scrape job to `configs/pi/prometheus/prometheus.yml` pointing at the Plex LXC:
-```yaml
-  - job_name: plex
-    static_configs: [ { targets: ['plex-lxc.home.alexjenkinson.com:9000'] } ]
-```
-`./configs/pi/redeploy.sh` to reload Prometheus. The **Media stack** dashboard's Plex panels then
-populate (metric names vary by exporter version — if *No data*, `curl -s plex-lxc…:9000/metrics | grep -i plex`
-and adjust `media.json`). A multi-arch alternative is Tautulli + a Tautulli exporter.
 
 ---
 

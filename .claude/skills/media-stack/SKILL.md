@@ -2,16 +2,16 @@
 name: media-stack
 description: >-
   Maintaining the media pipeline — qBittorrent, Sonarr, Radarr, Bazarr, Prowlarr, plus Tdarr,
-  Maintainerr, Recyclarr, decluttarr, qbit_manage and subtitle generation (Whisper) — and the two media
-  servers, Plex (LXC 220) and Jellyfin (LXC 221). Use for anything about the *arr stack, torrents,
-  subtitles, transcoding, library cleanup, or Plex/Jellyfin.
+  Maintainerr, Recyclarr, decluttarr, qbit_manage and subtitle generation (Whisper) — and the media
+  server, Jellyfin (LXC 221). Use for anything about the *arr stack, torrents,
+  subtitles, transcoding, library cleanup, or Jellyfin.
 ---
 
 # Maintaining the media stack
 
 The downloaders + Arrs run as Docker inside **LXC 210** (`media-pipeline`, `192.168.1.21`) on nuc1,
-defined by `configs/media-pipeline/docker-compose.yaml`. The two **media servers are their own LXCs on
-nuc1**: **Plex** (LXC 220, `192.168.1.22`) and **Jellyfin** (LXC 221, `192.168.1.26`). Front names in
+defined by `configs/media-pipeline/docker-compose.yaml`. The **media server is its own LXC on
+nuc1**: **Jellyfin** (LXC 221, `192.168.1.26`). Front names in
 `services.md`; URLs in `quick-reference.md`. The Arrs reach each other by Docker **service name** on the
 compose network, not via Pi DNS.
 
@@ -47,8 +47,8 @@ Quality profiles are owned by **Recyclarr** (`recyclarr.yml`), not `arr-setup.py
 
 ## Requests: Plex Watchlist + Seerr
 
-- **Plex Watchlist** is a plex.tv *account* feature, so it works with no Plex server — it survives
-  retiring LXC 220. Sonarr/Radarr's *Plex Watchlist* import lists poll it; `arr-setup.py`
+- **Plex Watchlist** is a plex.tv *account* feature, so it works with no Plex server
+  (there isn't one — don't remove `PLEX_TOKEN` or the lists as "Plex leftovers"). Sonarr/Radarr's *Plex Watchlist* import lists poll it; `arr-setup.py`
   (`ensure_plex_watchlist`) owns them: adopts a UI-made list, enforces the prefs (Recyclarr profiles
   `WEB-1080p` / `HD Bluray + WEB`, monitor all / movie only, search on add), and saves the token to
   `.env` as `PLEX_TOKEN`. Overrides: `WATCHLIST_*` in `.env`.
@@ -62,17 +62,15 @@ Quality profiles are owned by **Recyclarr** (`recyclarr.yml`), not `arr-setup.py
 - **Tdarr** — re-encode library to HEVC/AV1 (CPU; keep to one worker; scratch on the pool at
   `/data/.tdarr_cache`, not the capped rootfs).
 - **Maintainerr** (+ `maintainerr-keeper` Discord bot) — watch-based library cleanup (R26: media is
-  reconstructable). `maintainerr-seed-rules.py` seeds rules; `gather-keeper-creds.sh` for the bot.
+  reconstructable). Watch dates come from **Jellyfin**; a title with no watch
+  history there is never flagged. `maintainerr-seed-rules.py` seeds rules; `gather-keeper-creds.sh` for the bot.
 - **decluttarr** (`decluttarr.config.yaml`) — clears stalled/failed downloads.
 - **qbit_manage** (`qbit_manage.config.yml`) — qBittorrent housekeeping; `set-qbit-pass.sh` sets its pass.
 
-## The media servers: Plex (220) + Jellyfin (221)
+## The media server: Jellyfin (221)
 
-Two media servers run side by side on nuc1, both reading the **same library paths read-only** — the plan
-is to switch over to Jellyfin, then retire Plex once it's proven.
+Replaced Plex (was LXC 220 — `runbooks/plex-retirement.md`). Reads the library **read-only**.
 
-- **Plex** — LXC 220 (`192.168.1.22`), front `plex.home.alexjenkinson.com`. Hardware transcoding needs a
-  Plex Pass. Build: `configs/lxc/plex.sh`; compose in `configs/plex/`.
 - **Jellyfin** — LXC 221 (`192.168.1.26`), front `jellyfin.home.alexjenkinson.com` → backend
   `jellyfin-lxc.home.alexjenkinson.com:8096`. **Intel Quick Sync** hardware transcoding, free (needs
   `/dev/dri/renderD128` passed through). Build: run `configs/lxc/jellyfin.sh` as root on nuc1 (CTID 221,
@@ -80,12 +78,12 @@ is to switch over to Jellyfin, then retire Plex once it's proven.
   libraries/users over the API. Health check: `configs/jellyfin/verify-jellyfin.sh`. Compose +
   setup + verify live in `configs/jellyfin/`.
 
-Both are proxied via nginx (front names in `services.md`); addresses in `network.md`. Because the library
-mounts are read-only, neither server can write to the media — imports stay the Arrs' job.
+Proxied via nginx (front name in `services.md`); address in `network.md`. Because the library mount is
+read-only, it can't write to the media — imports stay the Arrs' job.
 
 ## Storage behaviour at "full" (R7)
 
-Arrs + qBittorrent **pause and alert**; Plex/Jellyfin stop importing but keep serving; Frigate prunes
+Arrs + qBittorrent **pause and alert**; Jellyfin keeps serving; Frigate prunes
 oldest. Nothing writes until the disk errors. The library + torrents share one `/data` mount so imports
 **hardlink** (no copy). Don't change paths so that imports fall back to copying.
 

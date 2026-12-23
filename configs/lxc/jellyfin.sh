@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # jellyfin.sh — LXC 221: Jellyfin with a read-only library mount + Intel Quick Sync. [R6]
-# Free hardware transcoding (Plex gates it behind Plex Pass). Runs alongside Plex (220) —
-# same library paths, both read-only — so you can switch over and remove Plex later.
+# The media server. Free hardware transcoding, no account or licence needed.
 # Root disk 32G (metadata, images and transcode scratch live under /opt/jellyfin).
 # Run as root on NUC-1, then: python3 configs/jellyfin/setup-jellyfin.py --apply
 set -euo pipefail

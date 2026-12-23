@@ -1,5 +1,5 @@
 # jellyfin/docker-compose.yaml — LXC 221. Library mounted read-only.
-# Same paths as Plex: /library/movies and /library/tv all the way through — do not remap.
+# Paths are /library/movies and /library/tv all the way through — do not remap.
 # Runs as the shared media user (1000:1000). The render node is handed into the LXC with
 # gid=1000 by configs/lxc/jellyfin.sh, so this user can open it without group juggling.
 services:

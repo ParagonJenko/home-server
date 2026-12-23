@@ -31,7 +31,7 @@ sudo ./bootstrap-nuc2.sh     # NUC-2: host base, Frigate, PBS
 
 Order: **NUC-1 → Pi (DNS) → NUC-2 → Pi (monitoring)**. The scripts tell you when to switch boxes.
 
-**What stays manual** (can't be scripted): installing Proxmox/PBS from media, imaging the Pi SD card, the Plex/AMP sign-ins, the AdGuard first-run wizard, the long fill test, and physical cabling/UPS. The bootstrap scripts pause with instructions at each.
+**What stays manual** (can't be scripted): installing Proxmox/PBS from media, imaging the Pi SD card, the Seerr/AMP sign-ins, the AdGuard first-run wizard, the long fill test, and physical cabling/UPS. The bootstrap scripts pause with instructions at each.
 
 ## Layout
 
@@ -51,7 +51,6 @@ configs/          The runnable definitions (run the file; don't retype from docs
   lxc/            Proxmox container build scripts + shared helpers (_*.sh)
   mergerfs/       Media pool fstab snippet + fill test
   media-pipeline/ qBittorrent + the Arr stack (compose + API setup)
-  plex/           Plex (compose)
   jellyfin/       Jellyfin (compose + API setup + verify)
   nginx/          Reverse-proxy config
   frigate/        NVR (compose + config)
@@ -66,6 +65,7 @@ runbooks/         Operational procedures (run on a live system, not during the b
   power-cycle.md  Safely power the homelab off and back on (cable management, moves)
   social-builder.md  Social builder: set up, check, troubleshoot
   obsidian.md     Obsidian sync: set up, add a device, troubleshoot
+  plex-retirement.md  Retire Plex (LXC 220): move Maintainerr to Jellyfin, then remove it
 ```
 
 ## Rules of the repo

@@ -21,7 +21,6 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 | Workload | Device | Cap | Degradation at full (R7) |
 |---|---|---|---|
 | media-pipeline (LXC 210) rootfs | nuc1 local-lvm | 40 G | Docker can't pull/update images; running apps keep going. Was 20 G — the stack's images alone hit 16 G (Whisper, Tdarr are multi-GB) and a Recyclarr pull failed `no space left` (2026-12-02). `GuestDiskHigh` (>85%) now warns first. |
-| plex (LXC 220) rootfs | nuc1 local-lvm | 32 G | Stops importing, keeps serving |
 | jellyfin (LXC 221) rootfs | nuc1 local-lvm | 32 G | Transcode scratch + metadata; stops caching, keeps serving direct play |
 | amp (LXC 230) rootfs | nuc1 local-lvm | TBD G | — |
 | nginx (LXC 240) rootfs | nuc1 local-lvm | TBD G | — |
@@ -43,10 +42,10 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 | Guest | RAM | Swap | Notes |
 |---|---|---|---|
 | media-pipeline (LXC 210) | **6 GB** | 2 GB | Was 2 GB — too tight for the 6-service Arr stack; a spike (Bazarr scan / FlareSolverr Chrome) swap-thrashed into 504s (2026-11-18). `GuestMemoryHigh` alert (>90%) now catches it early. |
-| jellyfin (LXC 221) | 2 GB | 512 MB | Quick Sync does the transcoding, so RAM stays low. Runs alongside Plex (220) during the switch: nuc1 ceilings ~14 GB of 15 until Plex is removed. |
-| property-finder (LXC 260) | 1.5 GB | 1 GB | Scraper's headless Chromium is the spike (every 6 h). nuc1 total with 210/220/230/240: ~12 GB of 15 — ceilings, not reservations, but watch `GuestMemoryHigh`. |
+| jellyfin (LXC 221) | 2 GB | 512 MB | Quick Sync does the transcoding, so RAM stays low. |
+| property-finder (LXC 260) | 1.5 GB | 1 GB | Scraper's headless Chromium is the spike (every 6 h). nuc1 total with 210/221/230/240: ~12 GB of 15 — ceilings, not reservations, but watch `GuestMemoryHigh`. |
 
-| social-builder (LXC 113, nuc2) | 2 GB | 512 MB | Headless Chromium + ffmpeg on a video draft is the spike; idle between 30-min runs. On nuc2 (not nuc1) because nuc1's ceilings are already ~14 of 15 GB. nuc2's RAM isn't recorded yet — with Frigate 4 G, PBS 4 G, HA 4 G, cloudflared 256 M it's ~14.3 G of ceilings; check `free -g` on nuc2. |
+| social-builder (LXC 113, nuc2) | 2 GB | 512 MB | Headless Chromium + ffmpeg on a video draft is the spike; idle between 30-min runs. On nuc2 (not nuc1) because nuc1's ceilings were ~14 of 15 GB when it was built. nuc2's RAM isn't recorded yet — with Frigate 4 G, PBS 4 G, HA 4 G, cloudflared 256 M it's ~14.3 G of ceilings; check `free -g` on nuc2. |
 | obsidian-sync (LXC 114, nuc2) | 512 MB | 256 MB | One small CouchDB. Takes nuc2's ceilings to ~14.8 G — the create script shows nuc2's real free RAM and asks before going ahead if it is under 1 GB. |
 
 Other guests keep their defaults until a `GuestMemoryHigh` alert says otherwise — raise + record here.
@@ -68,7 +67,7 @@ Other guests keep their defaults until a `GuestMemoryHigh` alert says otherwise 
 
 | Class | Data | Backup standard |
 |---|---|---|
-| **Irreplaceable** | Obsidian notes (LXC 114), container configs, Plex metadata, photos, documents | Full offsite 3-2-1 (PBS + G6 cloud sync) |
+| **Irreplaceable** | Obsidian notes (LXC 114), container configs, Jellyfin config (users, watch history), photos, documents | Full offsite 3-2-1 (PBS + G6 cloud sync) |
 | **Reconstructable** | the media library, model weights | Lighter / excluded by choice — the Arrs/Ollama can re-fetch |
 
 **Excluded from PBS:** Frigate's recording volume (260G of 14-day churn would overrun the 2TB datastore — back up Frigate's config, not its clips) and Ollama model weights.
@@ -108,14 +107,14 @@ git-documentable. HexOS is TrueNAS underneath, so it stays a safe fallback if th
 - Dedicated NAS box, **6–8 bays** (room to grow). **RAIDZ2** at 5+ disks, RAIDZ1 at 3–4.
 - **One NFS export** holding the whole `/data` tree — `/data/torrents` + `/data/library` on the SAME
   share (the Arr hardlink/atomic-move flow needs one filesystem; it survives over NFS within one export).
-- NFS-mounted on the nuc1 Proxmox host, bind-mounted into LXC 210 (media-pipeline) and 220 (Plex) at
+- NFS-mounted on the nuc1 Proxmox host, bind-mounted into LXC 210 (media-pipeline) and 221 (Jellyfin) at
   the SAME paths, replacing the mergerfs `/mnt/media` bind. Transcode scratch stays on local SSD.
 - A larger **PBS datastore** also lives on the NAS — the 2 TB USB PBS drive is the tighter constraint
   today than the media pool.
 - The 2×4 TB DAS disks retire into the NAS as pool members, or the DAS is kept as a cold/offsite copy.
 
 **Migration order:** build + TrueNAS install → create pool + dataset → NFS export → mount on nuc1 +
-bind into the LXCs at the same paths → `rsync /mnt/media/ → /data/` → stop Arrs/Plex, final rsync,
+bind into the LXCs at the same paths → `rsync /mnt/media/ → /data/` → stop Arrs/Jellyfin, final rsync,
 cut the binds over → verify hardlinks (`find /data -links +1`) + a test import → move/grow PBS →
 decommission or repurpose the DAS. Record every NAS disk by `ata-…_<serial>` in the register above.
 
@@ -124,11 +123,11 @@ Linux→Linux; ZFS sizes a RAIDZ vdev to its smallest disk (plan disk sizes, or 
 add one at a time); snapshot + replicate the irreplaceable datasets off-box.
 
 **Reference build (ex-disks):** 6–8 bay case (Jonsbo N3 / Fractal Node 804), mATX/mini-ITX board with
-6+ SATA or an LSI HBA in IT mode, low-power CPU (Plex transcoding stays on nuc1, so the NAS CPU can be
+6+ SATA or an LSI HBA in IT mode, low-power CPU (transcoding stays on nuc1, so the NAS CPU can be
 modest), 16–32 GB RAM, small boot SSD. Disks: start with a large-disk **mirror** (grow by pairs) or a
 6-disk **RAIDZ2** endgame. Recertified enterprise disks are the value play (data is backed up). Price
 to budget before buying.
 
 **Build + migration procedure:** [`runbooks/nas-migration.md`](runbooks/nas-migration.md) — assemble →
-install TrueNAS → pool/dataset/NFS → mount + bind into LXC 210/220 → hardlink-preserving rsync cutover
+install TrueNAS → pool/dataset/NFS → mount + bind into LXC 210/221 → hardlink-preserving rsync cutover
 → verify → move PBS → decommission the DAS, with a rollback that keeps the DAS intact until verified.

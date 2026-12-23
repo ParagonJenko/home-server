@@ -17,7 +17,8 @@ Both groups gate on, all AND'd:
   * file over --min-size-gb        (only big files are worth clearing; small rare files are left
                                      alone — Radarr fileSize / Sonarr show disk size)
   * added over --days ago          (never touch newly-grabbed media)
-  * not watched in --days          (never-watched stays in; actively-watched is excluded)
+  * last watched over --days ago   (by anyone, on the connected media server. A title with NO watch
+                                     history there never matches, so it is never flagged)
   * NOT tagged --keep-tag          (tag a title 'keep' in Radarr/Sonarr to protect it forever)
 Shows additionally require the series to have ENDED in Sonarr (never a still-airing show).
 
@@ -32,8 +33,8 @@ Safety: DRY-RUN by default (prints payloads, changes nothing; add --apply). Even
 never runs on creation, the "Clear" group holds a match for --grace days before deleting, and the
 "Review" group never deletes at all. Idempotent: a group whose name exists is skipped.
 
-Adapts to both Maintainerr API generations (2.x /api/plex, newer /api/media-server). Property and
-library IDs are resolved from the live instance by name, so it survives version drift.
+Needs Maintainerr 3.x connected to Jellyfin. Property and library IDs are resolved from the live
+instance by name, so it survives version drift.
 
   Preview:  ./maintainerr-seed-rules.py
   Apply:    ./maintainerr-seed-rules.py --apply
@@ -50,7 +51,7 @@ import urllib.request
 DEFAULT_URL = os.environ.get("MAINTAINERR_URL", "http://media-pipeline.home.alexjenkinson.com:6246")
 DAY = 86400
 
-# Enum values from Maintainerr's rule constants (stable/append-only across 2.x and main).
+# Enum values from Maintainerr's rule constants (stable/append-only across versions).
 RULE_OP_AND = 0          # RuleOperators.AND  (null = first rule of a section)
 POSS_BIGGER = 0          # RulePossibility.BIGGER
 POSS_EQUALS = 2          # RulePossibility.EQUALS
@@ -63,8 +64,7 @@ RULETYPE_TEXT = 2        # customVal.ruleTypeId: text (valid against a TEXT_LIST
 RULETYPE_BOOL = 3        # customVal.ruleTypeId: boolean ("1"/"0")
 ARRACTION_DELETE = 0     # ServarrAction.DELETE
 ARRACTION_DO_NOTHING = 4 # ServarrAction.DO_NOTHING (review-only group: never deletes)
-EPLEX_MOVIES = 1         # EPlexDataType.MOVIES  (2.x numeric dataType)
-EPLEX_SHOWS = 2          # EPlexDataType.SHOWS
+MEDIA_SERVER = "Jellyfin"  # rule "application" that holds add/watch/release dates
 
 
 def _req(url, method="GET", body=None, timeout=20):
@@ -84,8 +84,7 @@ def _req(url, method="GET", body=None, timeout=20):
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         reason = getattr(e, "reason", e)
         print(f"  ! Maintainerr did not respond for {url}: {reason}\n"
-              "    Usually means Maintainerr can't reach Plex (its API blocks on the Plex query).\n"
-              "    In Settings -> Plex, pick the plain local-IP server (not the .plex.direct one) and save.",
+              "    Usually means Maintainerr is down or can't reach Jellyfin — check Settings -> Jellyfin.",
               file=sys.stderr)
         sys.exit(2)
 
@@ -96,21 +95,13 @@ def die(msg):
 
 
 def get_libraries(base):
-    """Return (libraries, flavor). flavor 'plex' = 2.x API, 'mediaserver' = newer API.
-    Each library normalised to {id, title, type('movie'|'show')}."""
-    st, data = _req(f"{base}/api/plex/libraries")
-    if st == 200 and isinstance(data, list):
-        libs = [{"id": l.get("key"), "title": l.get("title"), "type": l.get("type")}
-                for l in data if l.get("type") in ("movie", "show")]
-        return libs, "plex"
-    st2, data2 = _req(f"{base}/api/media-server/libraries")
-    if st2 == 200 and isinstance(data2, list):
-        libs = [{"id": l.get("id"), "title": l.get("title"), "type": l.get("type")}
-                for l in data2 if l.get("type") in ("movie", "show")]
-        return libs, "mediaserver"
-    die("could not read libraries from either /api/plex/libraries "
-        f"(HTTP {st}) or /api/media-server/libraries (HTTP {st2}). "
-        "Connect your media server (Plex) in the Maintainerr UI first, then re-run.")
+    """Movie/show libraries as {id, title, type('movie'|'show')}."""
+    st, data = _req(f"{base}/api/media-server/libraries")
+    if st != 200 or not isinstance(data, list):
+        die(f"could not read libraries from /api/media-server/libraries (HTTP {st}). "
+            "Connect Jellyfin in the Maintainerr UI first, then re-run.")
+    return [{"id": l.get("id"), "title": l.get("title"), "type": l.get("type")}
+            for l in data if l.get("type") in ("movie", "show")]
 
 
 def resolve_prop(constants, app_name, prop_name):
@@ -153,27 +144,18 @@ def boolean(section, operator, action, firstval, truthy):
     return _rule(section, operator, action, firstval, {"ruleTypeId": RULETYPE_BOOL, "value": "1" if truthy else "0"})
 
 
-def build_group(name, desc, library, flavor, rules, arr, arr_action, grace, notify_ids):
-    if flavor == "plex":
-        data_type = EPLEX_MOVIES if library["type"] == "movie" else EPLEX_SHOWS
-        try:
-            library_id = int(library["id"])           # RulesDto.libraryId is numeric in 2.x
-        except (TypeError, ValueError):
-            library_id = library["id"]
-    else:
-        data_type = library["type"]                   # 'movie' | 'show'
-        library_id = str(library["id"])
+def build_group(name, desc, library, rules, arr, arr_action, grace, notify_ids):
     collection = {"keepLogsForMonths": 6, "visibleOnHome": False}
     if grace is not None:                             # review-only groups omit this -> never auto-delete
         collection["deleteAfterDays"] = grace
     group = {
-        "libraryId": library_id,
+        "libraryId": str(library["id"]),
         "name": name,
         "description": desc,
         "isActive": True,
         "useRules": True,
         "arrAction": arr_action,
-        "dataType": data_type,
+        "dataType": library["type"],               # 'movie' | 'show'
         "collection": collection,
         "rules": rules,
         # MUST be a list (not omitted): on undefined Maintainerr runs .add(undefined), writing a
@@ -216,11 +198,11 @@ def main():
     print(f"size floor: movies >{args.min_size_gb}GB, shows >{args.show_min_size_gb}GB | "
           f"age split: released before {cutoff} = review-only | keep tag: '{args.keep_tag}'\n")
 
-    # 1) Libraries + API generation.
-    libs, flavor = get_libraries(base)
+    # 1) Libraries.
+    libs = get_libraries(base)
     movie_libs = [l for l in libs if l["type"] == "movie"]
     show_libs = [l for l in libs if l["type"] == "show"]
-    print(f"API: {flavor}   libraries: "
+    print("libraries: "
           + ", ".join(f"{l['title']} ({l['type']}, id={l['id']})" for l in libs) + "\n")
 
     # 2) Resolve every property by name (version-robust).
@@ -229,35 +211,34 @@ def main():
         die(f"could not read /api/rules/constants (HTTP {st}).")
     movie_props = {
         "size":    resolve_prop(constants, "Radarr", "fileSize"),       # MB
-        "added":   resolve_prop(constants, "Plex", "addDate"),
-        "watched": resolve_prop(constants, "Plex", "lastViewedAt"),
-        "release": resolve_prop(constants, "Plex", "releaseDate"),
+        "added":   resolve_prop(constants, MEDIA_SERVER, "addDate"),
+        "watched": resolve_prop(constants, MEDIA_SERVER, "lastViewedAt"),
+        "release": resolve_prop(constants, MEDIA_SERVER, "releaseDate"),
         "tags":    resolve_prop(constants, "Radarr", "tags"),
     }
     if args.shows:
         show_props = {
             "size":    resolve_prop(constants, "Sonarr", "diskSizeEntireShow"),  # MB
-            "added":   resolve_prop(constants, "Plex", "addDate"),
-            "watched": resolve_prop(constants, "Plex", "sw_lastWatched"),
+            "added":   resolve_prop(constants, MEDIA_SERVER, "addDate"),
+            "watched": resolve_prop(constants, MEDIA_SERVER, "sw_lastWatched"),
             "release": resolve_prop(constants, "Sonarr", "firstAirDate"),
             "tags":    resolve_prop(constants, "Sonarr", "tags"),
             "ended":   resolve_prop(constants, "Sonarr", "ended"),
         }
 
-    # 3) Arr instance IDs — only the newer API ties a group to one; 2.x uses the single config.
+    # 3) Arr instance IDs — each group is tied to one.
     def first_arr_id(path, label):
         s, data = _req(f"{base}{path}")
         if s == 200 and isinstance(data, list) and data:
             return data[0].get("id")
         print(f"  note: no {label} instance found — {label}-side deletion won't be wired.")
         return None
-    radarr_arr = sonarr_arr = None
-    if flavor == "mediaserver":
-        rid = first_arr_id("/api/settings/radarr", "Radarr")
-        radarr_arr = ("radarrSettingsId", rid) if rid is not None else None
-        if args.shows:
-            sid = first_arr_id("/api/settings/sonarr", "Sonarr")
-            sonarr_arr = ("sonarrSettingsId", sid) if sid is not None else None
+    sonarr_arr = None
+    rid = first_arr_id("/api/settings/radarr", "Radarr")
+    radarr_arr = ("radarrSettingsId", rid) if rid is not None else None
+    if args.shows:
+        sid = first_arr_id("/api/settings/sonarr", "Sonarr")
+        sonarr_arr = ("sonarrSettingsId", sid) if sid is not None else None
 
     # 4) Discord notifications — attach whatever is configured in Maintainerr (set it up first).
     notify_ids = []
@@ -297,7 +278,7 @@ def main():
                 f"Auto-delete: {kind} in '{lib['title']}' over {min_mb/1024:.0f}GB, added >{args.days}d ago, "
                 f"not watched in {args.days}d, released after {cutoff}, not tagged '{args.keep_tag}'. "
                 f"{args.grace}-day grace. Tag '{args.keep_tag}' or exclude in Maintainerr to protect.",
-                lib, flavor, rules, arr, ARRACTION_DELETE, args.grace, notify_ids))
+                lib, rules, arr, ARRACTION_DELETE, args.grace, notify_ids))
         else:
             print(f"skip (exists): {clear_name}")
         # Review group — old (released before cutoff): never auto-deletes, just raised in Discord.
@@ -309,7 +290,7 @@ def main():
                 f"REVIEW ONLY (never auto-deletes): old {kind} in '{lib['title']}' over {min_mb/1024:.0f}GB, "
                 f"added >{args.days}d ago, not watched in {args.days}d, released before {cutoff}. These may be "
                 f"hard to re-get — tag '{args.keep_tag}' to keep, or delete by hand in Maintainerr.",
-                lib, flavor, rules, arr, ARRACTION_DO_NOTHING, None, notify_ids))
+                lib, rules, arr, ARRACTION_DO_NOTHING, None, notify_ids))
         else:
             print(f"skip (exists): {review_name}")
 
