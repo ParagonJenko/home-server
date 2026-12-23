@@ -30,6 +30,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | Prowlarr | `https://prowlarr.home.alexjenkinson.com` | `192.168.1.21:9696` |
 | qBittorrent | `https://qbittorrent.home.alexjenkinson.com` | `192.168.1.21:8080` |
 | Seerr (requests) | `https://seerr.home.alexjenkinson.com` | `192.168.1.21:5055` |
+| Obsidian sync (CouchDB) | `https://obsidian.home.alexjenkinson.com` (admin: `/_utils`) | `192.168.1.28:5984` |
 
 ## Personal projects
 
@@ -57,6 +58,7 @@ reservations live in `network.md`; the Nginx routing in `services.md`; day-2 com
 | `.22` / `.23` / `.24` | plex / amp / frigate |
 | `.25` | home assistant |
 | `.26` | jellyfin |
+| `.27` / `.28` | property-finder / obsidian-sync |
 | `.30`–`.33` | cameras (living-room / kitchen / bedroom / basement) |
 
 DHCP: dynamic pool `.40`–`.253`; reservations `.20`–`.39`; static infra `.2`–`.19`. Router DNS = the

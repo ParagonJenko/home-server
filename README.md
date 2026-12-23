@@ -61,9 +61,11 @@ configs/          The runnable definitions (run the file; don't retype from docs
   nut/            UPS / graceful-shutdown config
   ollama/         Local LLM inference (future, optional)
   social-builder/ Social Publisher draft builder (LXC 113: wrapper + systemd timer + env template)
+  obsidian-sync/  CouchDB for Obsidian LiveSync (LXC 114: compose + server settings + verify)
 runbooks/         Operational procedures (run on a live system, not during the build)
   power-cycle.md  Safely power the homelab off and back on (cable management, moves)
   social-builder.md  Social builder: set up, check, troubleshoot
+  obsidian.md     Obsidian sync: set up, add a device, troubleshoot
 ```
 
 ## Rules of the repo

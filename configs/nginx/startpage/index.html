@@ -243,6 +243,7 @@
       <summary class="group-label">🛠️ Personal projects</summary>
       <div class="grid">
         <a class="card" href="https://property.home.alexjenkinson.com" data-svc="property-finder"><span class="badge badge-emoji"><span class="emo">🏡</span><span class="ltr">PF</span></span><span class="meta"><span class="name">Property finder</span><span class="host">property.home</span></span></a>
+        <a class="card" href="obsidian://open" data-svc="obsidian" data-q="obsidian notes sync livesync couchdb"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/obsidian.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>Ob</span></span><span class="meta"><span class="name">Obsidian</span><span class="host">opens the app</span></span></a>
       </div>
     </details>
 
@@ -465,11 +466,15 @@
   // Each card/chip with data-svc gets a dot. If the endpoint isn't reachable (e.g. page opened
   // off the LAN or as a file), no dots are shown rather than false reds.
   var statusLine = document.getElementById('status-line');
+  var uptime = {};     // service -> 0..1 over 7 days, from /uptime.json (same rules as /status.json)
+  function pct(u){ return (Math.floor(u * 1000) / 10).toFixed(1) + '%'; }   // floor: never round an outage up to 100%
   function setDot(el, state){
     var d = el.querySelector('.sdot');
     if(!d){ d = document.createElement('span'); d.className = 'sdot'; if(el.classList.contains('chip')){ el.insertBefore(d, el.firstChild); el.classList.add('has-status'); } else { el.appendChild(d); } }
     d.className = 'sdot ' + state;
-    d.title = state === 'up' ? 'Up' : 'Down';
+    var u = uptime[el.dataset.svc];
+    d.title = (state === 'up' ? 'Up' : 'Down') + (u === undefined ? '' : ' · ' + pct(u) + ' over 7 days');
+    if(el.classList.contains('card')) el.title = d.title;   // the dot is a tiny hover target
   }
   function label(el){
     if(el.classList.contains('chip')){
@@ -486,6 +491,7 @@
         var v = r.value[1] === '1';
         st[k] = (k in st) ? (st[k] && v) : v;     // a service probed twice (e.g. pbs) is up only if all probes pass
       });
+      if(!Object.keys(st).length) throw 0;        // Prometheus answered but has no probe data: say nothing, not "all up"
       var down = [];
       document.querySelectorAll('[data-svc]').forEach(function(el){
         var k = el.dataset.svc;
@@ -497,9 +503,26 @@
       statusLine.innerHTML = down.length
         ? '<span class="bad">● ' + down.length + ' down:</span> ' + down.filter(function(v,i,a){ return a.indexOf(v) === i; }).join(', ') + ' · checked ' + t
         : '● all up · checked ' + t;
+      var worst = null;
+      document.querySelectorAll('.zone.home [data-svc]').forEach(function(el){
+        var u = uptime[el.dataset.svc];
+        if(u !== undefined && (!worst || u < worst.u)) worst = {u: u, name: label(el)};
+      });
+      if(worst) statusLine.appendChild(document.createTextNode(' · lowest 7-day uptime: ' + worst.name + ' ' + pct(worst.u)));
     }).catch(function(){ statusLine.textContent = ''; });
   }
+  function pollUptime(){
+    return fetch('/uptime.json', {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      var up = {};
+      (j.data && j.data.result || []).forEach(function(r){
+        var k = r.metric.service, v = parseFloat(r.value[1]); if(!k || isNaN(v)) return;
+        up[k] = (k in up) ? Math.min(up[k], v) : v;
+      });
+      uptime = up;
+    }).catch(function(){});
+  }
   poll(); setInterval(poll, 30000);
+  pollUptime().then(poll); setInterval(pollUptime, 600000);   // 7-day average barely moves: every 10 min is plenty
 
   // Search shortcuts: "gh foo" searches GitHub (ideaSquared), "lin foo" Linear, "ch foo" Companies House,
   // "cc foo" the Charity Commission register, "g foo" Google. Enter opens it; anything else filters the page.

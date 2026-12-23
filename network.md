@@ -36,6 +36,7 @@ MACs are generated at `pct create`, so collect them off the real device after St
 | homeassistant — VM 910 (nuc2) | reserved | `192.168.1.25` | bc:24:11:27:42:ce | homeassistant.home.alexjenkinson.com | Accessed directly on :80 (restored config; HAOS default is 8123). Proxying needs `use_x_forwarded_for` + `trusted_proxies` in HA's config |
 | social-builder — LXC 113 (nuc2) | dynamic | — | TBD | — | Outbound only (Social Publisher + GitHub), no ports, no DNS name — nothing addresses it, so no reservation |
 | property-finder — LXC 260 | reserved | `192.168.1.27` | BC:24:11:9D:B7:BE | property-lxc.home.alexjenkinson.com (front: property.home.alexjenkinson.com) | Personal project. UI :3000 (API :3001 behind it), proxied by Nginx. LAN only |
+| obsidian-sync — LXC 114 (nuc2) | reserved | `192.168.1.28` | TBD | obsidian-lxc.home.alexjenkinson.com (front: obsidian.home.alexjenkinson.com) | CouchDB :5984 for Obsidian LiveSync, proxied by Nginx (Obsidian mobile needs valid HTTPS). LAN + Tailscale only |
 | cam-living-room | reserved | `192.168.1.30` | 10:2C:B1:DB:1A:F6 | cam-living-room.home.alexjenkinson.com | Frigate opens RTSP by name — a lost reservation breaks recording. **Different vendor OUI (10:2C:B1) from the Eufy cams — confirm its RTSP path isn't `/live0`** |
 | cam-kitchen | reserved | `192.168.1.31` | 04:17:B6:6E:CD:14 | cam-kitchen.home.alexjenkinson.com | Eufy/Anker (04:17:B6) |
 | cam-bedroom | reserved | `192.168.1.32` | 04:17:B6:4A:9C:FE | cam-bedroom.home.alexjenkinson.com | Eufy/Anker |
@@ -46,8 +47,8 @@ MACs are generated at `pct create`, so collect them off the real device after St
 
 Three groups — nothing resolves without all three. `configs/pi/adguard-rewrites.py` reads this table and pushes them over the API.
 
-1. **Front names → Nginx's IP** (`.20`): `plex.home.alexjenkinson.com`, `jellyfin.home.alexjenkinson.com`, `frigate.home.alexjenkinson.com`, `sonarr.home.alexjenkinson.com`, `radarr.home.alexjenkinson.com`, `bazarr.home.alexjenkinson.com`, `prowlarr.home.alexjenkinson.com`, `qbittorrent.home.alexjenkinson.com`, `seerr.home.alexjenkinson.com`, `amp.home.alexjenkinson.com`, `property.home.alexjenkinson.com`, `start.home.alexjenkinson.com` (static start page served by Nginx, not a proxy).
-2. **Backend names → the container's own IP**: `plex-lxc.home.alexjenkinson.com`, `jellyfin-lxc.home.alexjenkinson.com`, `frigate-lxc.home.alexjenkinson.com`, `media-pipeline.home.alexjenkinson.com`, `amp-lxc.home.alexjenkinson.com`, `property-lxc.home.alexjenkinson.com`.
+1. **Front names → Nginx's IP** (`.20`): `plex.home.alexjenkinson.com`, `jellyfin.home.alexjenkinson.com`, `frigate.home.alexjenkinson.com`, `sonarr.home.alexjenkinson.com`, `radarr.home.alexjenkinson.com`, `bazarr.home.alexjenkinson.com`, `prowlarr.home.alexjenkinson.com`, `qbittorrent.home.alexjenkinson.com`, `seerr.home.alexjenkinson.com`, `amp.home.alexjenkinson.com`, `property.home.alexjenkinson.com`, `obsidian.home.alexjenkinson.com`, `start.home.alexjenkinson.com` (static start page served by Nginx, not a proxy).
+2. **Backend names → the container's own IP**: `plex-lxc.home.alexjenkinson.com`, `jellyfin-lxc.home.alexjenkinson.com`, `frigate-lxc.home.alexjenkinson.com`, `media-pipeline.home.alexjenkinson.com`, `amp-lxc.home.alexjenkinson.com`, `property-lxc.home.alexjenkinson.com`, `obsidian-lxc.home.alexjenkinson.com`.
 3. **Hosts & cameras → their own IP**: `cam-*.home.alexjenkinson.com`, `robovac.home.alexjenkinson.com`, `homeassistant.home.alexjenkinson.com`, `nuc1`, `nuc2`, `pbs`, `pi.home.alexjenkinson.com`.
 
 ## Resolver policy
