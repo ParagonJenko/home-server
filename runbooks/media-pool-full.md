@@ -57,7 +57,7 @@ The leak is orphaned torrent data (library copy already gone). Delete it **in qB
 and disk stay in sync — don't `rm` on the host (that leaves torrents erroring on missing files).
 
 1. qBittorrent → left sidebar **TAGS → `noHL`** (the orphans qbit_manage tagged).
-2. Sort by **Progress**; the **100%** ones are completed orphans — safe to delete, nothing in Plex/Jellyfin
+2. Sort by **Progress**; the **100%** ones are completed orphans — safe to delete, nothing in Jellyfin
    references them (link-count 1).
 3. Select them → right-click → **Delete** → tick **"Also delete the files"**.
 4. Leave the **<100%** ones unless you don't want them — those are partial/errored downloads the Arrs still

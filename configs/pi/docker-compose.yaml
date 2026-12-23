@@ -66,11 +66,6 @@ services:
     volumes: [ ./pve:/etc/prometheus:ro ]
     restart: unless-stopped
 
-  # NB: the Plex exporter is NOT here. The common image (jsclayton/prometheus-plex-exporter) is
-  # amd64-only and this Pi is arm64, so it can't run here. Run it on an amd64 box next to Plex
-  # (nuc1 / LXC 220) and add a 'plex' scrape job for that host — see runbooks/monitoring-exporters.md.
-  # PLEX_TOKEN stays in .env for when you wire that up.
-
   # qBittorrent: global up/down speed, torrent counts by state, ratio. Needs WebUI creds. :9238
   qbittorrent-exporter:
     image: ghcr.io/esanchezm/prometheus-qbittorrent-exporter:latest

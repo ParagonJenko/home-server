@@ -44,7 +44,7 @@ If a task matches a skill in `.claude/skills/`, follow it. Start here for the ru
 
 - **Home Assistant** (automations, scripts, helpers, dashboards, energy): make it live with HA-MCP →
   mirror into the relevant generator → regenerate → commit + push. (Details: `home-assistant` skill.)
-- **Anything in a container / on a host** (media stack, nginx, Frigate, Plex, monitoring, PBS, LXC
+- **Anything in a container / on a host** (media stack, nginx, Frigate, Jellyfin, monitoring, PBS, LXC
   builds): edit the config/script in `configs/` → update the owning doc → commit + push. Alex deploys
   by running the file on the box (the README's "run the file, don't retype it"). Tell Alex the exact
   command to run if it isn't obvious.

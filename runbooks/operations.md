@@ -37,7 +37,7 @@ even when DNS is down — which is exactly when you need it.
 - **Proxmox hosts (nuc1/nuc2):** `asquared ssh nuc1`, or the web UI at `https://192.168.1.2:8006` / `.3:8006`.
 - **Pi:** `asquared ssh pi`. Grafana `:3000`, Prometheus `:9090`, AdGuard `:8081`.
 - **PBS:** `asquared ssh pbs`, or the web UI at `https://192.168.1.5:8007`.
-- **A container:** on its host, `asquared enter <id>` (`pct enter`). For a container that runs Docker (Plex, Frigate, AMP): `pct exec <id> -- docker exec -it <name> sh`.
+- **A container:** on its host, `asquared enter <id>` (`pct enter`). For a container that runs Docker (Jellyfin, Frigate): `pct exec <id> -- docker exec -it <name> sh`.
 - **Home Assistant:** `asquared ssh ha` (HAOS SSH on port 22222), or the HA UI, or manage config from nuc2 with `./configs/homeassistant/ha-config.sh`.
 - **A VM's screen:** Proxmox web UI → the VM → Console (the only way into HAOS/PBS before SSH).
 
@@ -98,7 +98,7 @@ shell (`pct enter`). The start page has a click-to-copy SSH section for all of t
 - **Storage headroom:** `asquared status` shows the thin-pool data/metadata %. The *ThinPoolMetadataHigh* alert (80%) is the one closest to unrecoverable — act on it.
 - **Adding or re-provisioning a camera:** see [`cameras.md`](cameras.md) — RTSP → DHCP reservation (.30–.33) → AdGuard rewrite → Frigate `.env`. `configs/frigate/find-cameras.sh` discovers MACs.
 - **A SMART alert fired, a drive sounds wrong, or one needs replacing:** see [`drive-health.md`](drive-health.md) — reading attributes, self-tests, unreadable-vs-failed, and the per-role replacement steps (mergerfs pool / Proxmox SSD / PBS disk).
-- **Application metrics (Proxmox guests, Plex, qBittorrent, Arrs, PBS, Frigate, AdGuard):** see [`monitoring-exporters.md`](monitoring-exporters.md) — each exporter, the token/key it needs (all in `configs/pi/.env`), and its dashboard.
+- **Application metrics (Proxmox guests, qBittorrent, Arrs, PBS, Frigate, AdGuard):** see [`monitoring-exporters.md`](monitoring-exporters.md) — each exporter, the token/key it needs (all in `configs/pi/.env`), and its dashboard.
 
 ## Add a new container (LXC)
 
@@ -106,7 +106,7 @@ Don't hand-roll it — copy the nearest existing stage script as a template; the
 the idmap, mounts and Tailscale-tun shims for unprivileged containers.
 
 1. **Reserve its identity first** (R13): pick an ID, add a row to `network.md` in the reservation band (`.20`–`.39`) with a MAC, and add the AdGuard rewrite (`asquared dns` on the Pi after editing). Add the DHCP reservation in the router (MAC → IP).
-2. **Copy a template:** `configs/lxc/amp.sh` (native app) or `configs/lxc/plex.sh` (Docker + media mount + Tailscale) is the closest starting point. Change the CTID, hostname, resources.
+2. **Copy a template:** `configs/lxc/amp.sh` (native app) or `configs/lxc/jellyfin.sh` (Docker + media mount + iGPU) is the closest starting point. Change the CTID, hostname, resources.
 3. **Keep the helpers it needs:** `apply_idmap` (unprivileged), `apply_requires_mount` (if it uses the media pool, R9), `apply_tailscale_tun` (if it runs Tailscale directly).
 4. **Deploy + verify:** run the script on the host, then write a `verify-<svc>.sh` and add the guest to the PBS backup job (Datacenter → Backup).
 
@@ -123,7 +123,7 @@ Same shape with `qm`: `configs/homeassistant/haos-vm.sh` (imports a prebuilt qco
 3. Confirm: `./configs/pi/adguard-rewrites.py --check` — it fails if a documented name isn't pushed.
 
 Front names (proxied services) point at Nginx `.20`; backend/own-IP names point at the container.
-A proxied service needs **both** (e.g. `plex.home…` → Nginx, `plex-lxc.home…` → the container).
+A proxied service needs **both** (e.g. `jellyfin.home…` → Nginx, `jellyfin-lxc.home…` → the container).
 
 ## DHCP reservation
 

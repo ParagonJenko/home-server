@@ -30,8 +30,7 @@ You do **not** hand-apply container config over SSH. Container builds are define
 | Guest | Host | What |
 |---|---|---|
 | LXC 210 media-pipeline (.21) | nuc1 | qBittorrent + Sonarr/Radarr/Bazarr/Prowlarr + Seerr + Whisper + Tdarr/Maintainerr (Docker) |
-| LXC 220 plex (.22) | nuc1 | Plex |
-| LXC 221 jellyfin (.26) | nuc1 | Jellyfin + Intel Quick Sync transcoding (runs alongside Plex) |
+| LXC 221 jellyfin (.26) | nuc1 | Jellyfin + Intel Quick Sync transcoding |
 | LXC 230 amp (.23) | nuc1 | AMP game panel |
 | LXC 240 nginx (.20) | nuc1 | reverse proxy (every front name → here) |
 | LXC 260 property-finder (.27) | nuc1 | personal project |
@@ -46,7 +45,7 @@ You do **not** hand-apply container config over SSH. Container builds are define
 - Host base, storage, and the container template are the **stage** scripts, run in order from the repo
   root: `configs/lxc/stage-a-host-setup.sh` → `stage-b-storage.sh` → `stage-c-template.sh`.
 - Each service container has its own build script: `configs/lxc/<service>.sh` (e.g. `media-pipeline.sh`,
-  `nginx.sh`, `plex.sh`, `jellyfin.sh`, `frigate.sh`, `property-finder.sh`, `social-builder.sh`, `obsidian-sync.sh`). They **source siblings** (`_template.sh`,
+  `nginx.sh`, `jellyfin.sh`, `frigate.sh`, `property-finder.sh`, `social-builder.sh`, `obsidian-sync.sh`). They **source siblings** (`_template.sh`,
   `_idmap.sh`, `_install-docker.sh`, `_tailscale-tun.sh`, `_require_filled.sh`, `_requires_mount.sh`) by
   relative path — **run them from the repo root**.
 - VMs: `configs/homeassistant/haos-vm.sh` (HAOS 910); PBS in `configs/pbs/`.

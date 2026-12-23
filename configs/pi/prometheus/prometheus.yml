@@ -38,7 +38,6 @@ scrape_configs:
     scrape_timeout: 20s          # give the 15s http_up module room (blackbox clamps to scrape_timeout)
     params: { module: [http_up] }
     static_configs:
-      - { targets: ['http://plex-lxc.home.alexjenkinson.com:32400/identity'], labels: { service: plex } }
       - { targets: ['http://jellyfin-lxc.home.alexjenkinson.com:8096/health'], labels: { service: jellyfin } }
       - { targets: ['http://frigate-lxc.home.alexjenkinson.com:8971/'],       labels: { service: frigate } }
       - { targets: ['http://homeassistant.home.alexjenkinson.com:80/'],       labels: { service: homeassistant } }
@@ -56,7 +55,7 @@ scrape_configs:
       - { targets: ['http://pi.home.alexjenkinson.com:8081/'],                labels: { service: adguard } }
       - { targets: ['http://localhost:3000/api/health'],                     labels: { service: grafana } }
       - { targets: ['https://pbs.home.alexjenkinson.com:8007/'],              labels: { service: pbs } }
-      - { targets: ['https://plex.home.alexjenkinson.com/'],                  labels: { service: nginx-tls } }
+      - { targets: ['https://jellyfin.home.alexjenkinson.com/'],              labels: { service: nginx-tls } }
     relabel_configs:
       - { source_labels: [__address__], target_label: __param_target }
       - { source_labels: [service],     target_label: instance }
@@ -156,10 +155,6 @@ scrape_configs:
       - { target_label: __address__, replacement: localhost:9221 }
 
   # ---- Media stack exporters ----
-  # Plex exporter runs on the Plex LXC (220, amd64), NOT the Pi (its image is amd64-only). Scraped
-  # across the LAN at plex-lxc:9000. See runbooks/monitoring-exporters.md "Plex — runs on nuc1".
-  - job_name: plex
-    static_configs: [ { targets: ['plex-lxc.home.alexjenkinson.com:9000'] } ]
   - job_name: qbittorrent
     static_configs: [ { targets: ['localhost:9238'] } ]
   - job_name: sonarr

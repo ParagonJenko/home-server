@@ -9,7 +9,7 @@ Flow:
     buttons:
       🟢 Keep   -> Maintainerr exclusion (POST /api/rules/exclusion, action ADD). The item is
                   protected forever and dropped from the collection; it will never be deleted.
-      🗑️ Delete -> resolves the item's TMDB/TVDB id via Maintainerr's Plex metadata, finds it in
+      🗑️ Delete -> resolves the item's TMDB/TVDB id via Maintainerr's media metadata, finds it in
                   Radarr/Sonarr and deletes it WITH files. If it can't match exactly, it refuses
                   and tells you to delete by hand — it never deletes a guessed match.
   * Edits the message to record the outcome and who clicked.
@@ -60,7 +60,7 @@ def log(*a):
     print("[keeper]", *a, flush=True)
 
 
-# ---------- tiny persistent state (which plexIds we've already posted) ----------
+# ---------- tiny persistent state (which media ids we've already posted) ----------
 def load_state():
     try:
         with open(STATE_FILE) as f:
@@ -116,31 +116,32 @@ async def maintainerr_media(session, collection_id):
     return data if isinstance(data, list) else []
 
 
-async def maintainerr_exclude(session, media_id, data_type, collection_id, rule_group_id):
+async def maintainerr_exclude(session, media_id, data_type, collection_id):
     body = {"mediaId": media_id, "context": {"id": media_id, "type": data_type},
-            "collectionId": collection_id, "ruleGroupId": rule_group_id, "action": 0}
+            "collectionId": collection_id, "action": 0}
     return await jpost(session, f"{MAINTAINERR}/api/rules/exclusion", body)
 
 
-async def plex_guids(session, plex_id):
-    """Return {'tmdb': int|None, 'tvdb': int|None} for a Plex ratingKey, via Maintainerr's proxy."""
-    meta = await jget(session, f"{MAINTAINERR}/api/plex/meta/{plex_id}")
-    guids = {}
-    if isinstance(meta, dict):
-        for g in (meta.get("Guid") or []):
-            gid = g.get("id", "") if isinstance(g, dict) else ""
-            for pfx, key in (("tmdb://", "tmdb"), ("tvdb://", "tvdb")):
-                if gid.startswith(pfx):
-                    num = gid[len(pfx):].split("?")[0]
-                    if num.isdigit():
-                        guids[key] = int(num)
-    return guids
+async def media_meta(session, media_id):
+    """Media-server metadata (title, providerIds, ...) for an item, via Maintainerr. {} if unknown."""
+    meta = await jget(session, f"{MAINTAINERR}/api/media-server/meta/{media_id}")
+    return meta if isinstance(meta, dict) else {}
+
+
+def provider_ids(meta):
+    """{'tmdb': int, 'tvdb': int}. An id is left out unless there is exactly one — never guess."""
+    out = {}
+    for key in ("tmdb", "tvdb"):
+        ids = (meta.get("providerIds") or {}).get(key) or []
+        if len(ids) == 1 and str(ids[0]).isdigit():
+            out[key] = int(ids[0])
+    return out
 
 
 # ---------- Radarr / Sonarr delete (with files) ----------
 async def arr_delete(session, data_type, guids):
-    """Delete the movie (type MOVIES=1) or series (SHOWS=2) with files. Returns (ok, message)."""
-    if data_type == 1 and RADARR_KEY and guids.get("tmdb"):
+    """Delete the movie or show with files. Returns (ok, message)."""
+    if data_type == "movie" and RADARR_KEY and guids.get("tmdb"):
         h = {"X-Api-Key": RADARR_KEY}
         hits = await jget(session, f"{RADARR}/api/v3/movie?tmdbId={guids['tmdb']}", h)
         hits = hits if isinstance(hits, list) else []
@@ -150,7 +151,7 @@ async def arr_delete(session, data_type, guids):
         async with session.delete(f"{RADARR}/api/v3/movie/{mid}?deleteFiles=true&addImportExclusion=false",
                                   headers=h, timeout=aiohttp.ClientTimeout(total=30)) as r:
             return (r.status in (200, 204)), (f"Radarr delete HTTP {r.status}")
-    if data_type == 2 and SONARR_KEY and guids.get("tvdb"):
+    if data_type == "show" and SONARR_KEY and guids.get("tvdb"):
         h = {"X-Api-Key": SONARR_KEY}
         hits = await jget(session, f"{SONARR}/api/v3/series?tvdbId={guids['tvdb']}", h)
         hits = hits if isinstance(hits, list) else []
@@ -174,9 +175,7 @@ class Keeper(discord.Client):
         self.session = aiohttp.ClientSession()
         self.loop.create_task(self.poll_loop())
 
-    def card(self, collection_name, media):
-        plex_id = media.get("plexId")
-        title = media.get("title") or f"plexId {plex_id}"
+    def card(self, collection_name, title):
         e = discord.Embed(title=title,
                           description=f"Flagged by **{collection_name}**.\n"
                                       f"🟢 **Keep** protects it forever. 🗑️ **Delete** removes it with its files.",
@@ -184,23 +183,22 @@ class Keeper(discord.Client):
         return e
 
     def buttons(self, collection, media):
-        plex_id = media.get("plexId")
-        dtype = collection.get("type") or ((collection.get("ruleGroup") or {}).get("dataType")) or 1
-        rg = (collection.get("ruleGroup") or {}).get("id") or collection.get("ruleGroupId") or 0
+        media_id = media["mediaServerId"]
+        dtype = collection["type"]           # 'movie' | 'show' | 'season' | 'episode'
         cid = collection.get("id")
         v = discord.ui.View(timeout=None)
         v.add_item(discord.ui.Button(label="Keep", style=discord.ButtonStyle.success, emoji="🟢",
-                                     custom_id=f"{CID}|keep|{cid}|{rg}|{plex_id}|{dtype}"))
+                                     custom_id=f"{CID}|keep|{cid}|{media_id}|{dtype}"))
         v.add_item(discord.ui.Button(label="Delete", style=discord.ButtonStyle.danger, emoji="🗑️",
-                                     custom_id=f"{CID}|del|{cid}|{rg}|{plex_id}|{dtype}"))
+                                     custom_id=f"{CID}|del|{cid}|{media_id}|{dtype}"))
         return v
 
     def test_buttons(self):
         v = discord.ui.View(timeout=None)
         v.add_item(discord.ui.Button(label="Keep (test)", style=discord.ButtonStyle.success, emoji="🟢",
-                                     custom_id=f"{CID}|tkeep|0|0|0|1"))
+                                     custom_id=f"{CID}|tkeep|0|0|movie"))
         v.add_item(discord.ui.Button(label="Delete (test)", style=discord.ButtonStyle.danger, emoji="🗑️",
-                                     custom_id=f"{CID}|tdel|0|0|0|1"))
+                                     custom_id=f"{CID}|tdel|0|0|movie"))
         return v
 
     async def poll_loop(self):
@@ -232,10 +230,12 @@ class Keeper(discord.Client):
                 cols = await maintainerr_collections(self.session)
                 for c in cols:
                     for m in await maintainerr_media(self.session, c["id"]):
-                        key = f'{c["id"]}:{m.get("plexId")}'
+                        key = f'{c["id"]}:{m["mediaServerId"]}'
                         if key in self.posted:
                             continue
-                        await channel.send(embed=self.card(c.get("title", ""), m), view=self.buttons(c, m))
+                        meta = await media_meta(self.session, m["mediaServerId"])
+                        title = meta.get("title") or f'Unknown title (id {m["mediaServerId"]})'
+                        await channel.send(embed=self.card(c.get("title", ""), title), view=self.buttons(c, m))
                         self.posted.add(key)
                         save_state(self.posted)
             except Exception as e:
@@ -247,24 +247,32 @@ class Keeper(discord.Client):
         cid = data.get("custom_id", "")
         if not cid.startswith(f"{CID}|"):
             return
-        _, action, coll, rg, plex_id, dtype = cid.split("|")
-        coll, rg, plex_id, dtype = int(coll), int(rg), int(plex_id), int(dtype)
+        parts = cid.split("|")
         who = interaction.user.mention
         await interaction.response.defer()
-        if action in ("tkeep", "tdel"):   # self-test buttons — never call any API
+        if len(parts) != 5:               # posted before the move to Jellyfin: its id is a Plex id
+            parts = [CID, "stale", "0", "", ""]
+        _, action, coll, media_id, dtype = parts
+        coll = int(coll)
+        if action == "stale":
+            msg = f"⚠️ This is an old card from before the move to Jellyfin — nothing changed ({who})"
+        elif action in ("tkeep", "tdel"):   # self-test buttons — never call any API
             label = "Keep" if action == "tkeep" else "Delete"
             msg = f"✅ Button works — {label} (test only, nothing changed), by {who}"
         elif action == "keep":
             if DRY_RUN:
                 msg = f"✅ (dry-run) would Keep — by {who}"
             else:
-                st, _ = await maintainerr_exclude(self.session, plex_id, dtype, coll, rg)
-                msg = (f"✅ Kept by {who}" if st in (200, 201) else f"⚠️ Keep failed (HTTP {st}) — try Maintainerr UI")
+                st, r = await maintainerr_exclude(self.session, media_id, dtype, coll)
+                # Maintainerr answers 201 even when it refuses; only code 1 means it was saved.
+                kept = st in (200, 201) and isinstance(r, dict) and r.get("code") == 1
+                msg = (f"✅ Kept by {who}" if kept else
+                       f"⚠️ Keep FAILED (HTTP {st}) — tag it 'keep' in Radarr/Sonarr ({who})")
         else:  # delete
             if DRY_RUN:
                 msg = f"🗑️ (dry-run) would Delete — by {who}"
             else:
-                guids = await plex_guids(self.session, plex_id)
+                guids = provider_ids(await media_meta(self.session, media_id))
                 ok, detail = await arr_delete(self.session, dtype, guids)
                 msg = (f"🗑️ Deleted by {who}" if ok else f"⚠️ {detail} ({who})")
         try:

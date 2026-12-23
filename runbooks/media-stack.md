@@ -1,8 +1,8 @@
-# Media stack — Plex + the Arrs, explained
+# Media stack — Jellyfin + the Arrs, explained
 
 How the automated-media pipeline fits together: you add a title, the stack finds it, downloads it,
-files it, subtitles it, and Plex serves it — then keeps itself tidy. Everything but Plex runs as Docker
-Compose on **LXC 210 (`media-pipeline`)** on nuc1; Plex has its own **LXC 220**. Service map + ports:
+files it, subtitles it, and Jellyfin serves it — then keeps itself tidy. Everything but Jellyfin runs as Docker
+Compose on **LXC 210 (`media-pipeline`)** on nuc1; Jellyfin has its own **LXC 221**. Service map + ports:
 [`services.md`](../services.md). Storage + growth: [`storage.md`](../storage.md).
 
 ## The flow, end to end
@@ -22,7 +22,7 @@ Compose on **LXC 210 (`media-pipeline`)** on nuc1; Plex has its own **LXC 220**.
           │ on complete, Sonarr/Radarr IMPORT:
           │   HARDLINK the file into /data/library (renamed + organised)
           ▼
-   /data/library  ──scanned by──▶  Plex  ──serves──▶  your devices
+   /data/library  ──scanned by──▶  Jellyfin  ──serves──▶  your devices
           ▲
           └── Bazarr adds subtitles to the library
 ```
@@ -37,7 +37,7 @@ Compose on **LXC 210 (`media-pipeline`)** on nuc1; Plex has its own **LXC 220**.
 | **qBittorrent** | Download client — fetches releases into `/data/torrents`, keeps seeding | 8080 | `/data` |
 | **Bazarr** | Subtitles — pulls subs for whatever's in the library | 6767 | `/data` |
 | **Seerr** | Requests/discovery — browse + request, signs in with Jellyfin, sends to Sonarr/Radarr | 5055 | no (config only) |
-| **Plex** | Media server — indexes `/data/library` and streams it (LXC 220) | 32400 | `/data/library` |
+| **Jellyfin** | Media server — indexes `/data/library` and streams it (LXC 221) | 8096 | `/data/library` |
 
 ## The one design decision that makes it all work: hardlinks
 
@@ -65,19 +65,19 @@ pool bind-mounted into the container. That's deliberate:
 | **Recyclarr** | Syncs **TRaSH-Guides** quality profiles + custom formats into Sonarr/Radarr, so your "what counts as a good release" rules are curated-best-practice, not hand-tuned. (`recyclarr.yml`) |
 | **Decluttarr** | Watches the Sonarr/Radarr queues and auto-removes **stalled, failed, or redundant** downloads so the queue never silently jams. |
 | **qbit_manage** | Housekeeping for qBittorrent — categories/tags, cross-seed hardlink awareness, and cleanup of orphaned or unregistered torrents. (`qbit_manage.config.yml`) |
-| **Maintainerr** | Watch-based **library cleanup** (`:6246`): rules call Radarr/Sonarr to delete big, unwatched, re-acquirable titles after a Discord-reviewed grace period. Store-less lever (`storage.md`). |
+| **Maintainerr** | Watch-based **library cleanup** (`:6246`): rules call Radarr/Sonarr to delete big, re-acquirable titles last watched 90+ days ago, after a Discord-reviewed grace period. Watch dates come from Jellyfin; a title never watched there is never flagged. Store-less lever (`storage.md`). |
 | **maintainerr-keeper** | A small Discord bot that drives Maintainerr's keep/delete review — you tag `keep` in Discord and it's spared. |
 | **Tdarr** | Background transcoder (`:8265`): re-encodes the library to HEVC/AV1 (~half the size). Scratch goes on the **pool** (`/data/.tdarr_cache`), never the LXC rootfs. Store-smaller lever. |
 
 ## Where it lives & how you reach it
 
-- **LXC 210** (nuc1) runs every box above except Plex, as one Docker Compose stack
+- **LXC 210** (nuc1) runs every box above except Jellyfin, as one Docker Compose stack
   (`configs/media-pipeline/docker-compose.yaml`). They talk to each other by Docker **service name** on
   Compose's own network; each has a `mem_limit` and its config in `/opt/<service>/config`.
-- **LXC 220** (nuc1) runs Plex alone.
+- **LXC 221** (nuc1) runs Jellyfin alone.
 - **On the LAN:** nginx gives the main apps clean HTTPS names under the `*.home.alexjenkinson.com`
   wildcard — `sonarr.home…`, `radarr.home…`, `bazarr.home…`, `prowlarr.home…`, `qbittorrent.home…`,
-  `plex.home…`. Maintainerr + Tdarr are reached directly by port. ([`services.md`](../services.md))
+  `jellyfin.home…`. Maintainerr + Tdarr are reached directly by port. ([`services.md`](../services.md))
 - **From outside:** Tailscale — nothing is port-forwarded (R20).
 
 ## How it's deployed (and survives a rebuild)
@@ -214,7 +214,7 @@ mass-edit → *Search* ) — found subs get auto-synced, and anything still miss
 Two ways in, both feeding Sonarr/Radarr. Neither needs a Plex server.
 
 - **Plex Watchlist** (the "add from my phone" button). The watchlist lives on the **plex.tv account**,
-  not on Plex Media Server — so it keeps working after Plex (LXC 220) is retired. Sonarr/Radarr each
+  not on Plex Media Server — so it works with no Plex server here. Sonarr/Radarr each
   have a *Plex Watchlist* import list that polls it and auto-adds + searches. `arr-setup.py` owns
   these lists: it adopts the one you made in the UI, enforces the prefs below, and saves the plex.tv
   token to `.env` (as `PLEX_TOKEN` — vault it) so a rebuild can recreate them.
@@ -247,6 +247,6 @@ Preferences `arr-setup.py` enforces (override in `.env`, see `.env.example`):
 ## Mental model in one line
 
 **Prowlarr** feeds indexers to the **Sonarr/Radarr** brains → they grab via **qBittorrent** → import by
-**hardlink** into the library → **Bazarr** subtitles it and **Plex** serves it, while **Recyclarr /
+**hardlink** into the library → **Bazarr** subtitles it and **Jellyfin** serves it, while **Recyclarr /
 Decluttarr / qbit_manage / Maintainerr / Tdarr** keep the quality high, the queue clean, and the disk
 from filling.

@@ -17,7 +17,7 @@ disks until then.
   Address register and put `nas.home.alexjenkinson.com` in **DNS group 3** (hosts → own IP), then on
   the Pi: `python3 configs/pi/adguard-rewrites.py --apply`. Reserve the MAC→IP on the router.
 - Know the current bind: the host mergerfs pool is `/mnt/media`, bind-mounted into **LXC 210**
-  (media-pipeline) and **LXC 220** (Plex) as **`/data`** (`/data/torrents` + `/data/library`).
+  (media-pipeline) and **LXC 221** (Jellyfin) as **`/data`** (`/data/torrents` + `/data/library`).
 
 ## 1. Assemble + BIOS
 
@@ -77,17 +77,17 @@ Storage → Create Pool (name e.g. `tank`). Keep `lz4` compression (default). **
   ```
   `-H` preserves **hardlinks** (critical), `-A -X` carry ACLs/xattrs. Re-run a couple of times — it
   only copies deltas.
-- **Cutover:** stop the Arrs + qBittorrent + Plex (or `pct stop 210 220`), run a final
+- **Cutover:** stop the Arrs + qBittorrent + Jellyfin (`pct stop 210`, `pct stop 221`), run a final
   `rsync -aHAX --delete /mnt/media/ /mnt/nas-data/`, then repoint the LXC binds from the mergerfs path
-  to the NAS path. Edit the mountpoint line in `/etc/pve/lxc/210.conf` and `220.conf` (check the current
-  `mpN:` entry) so `mp=/data` now points at `/mnt/nas-data`, then `pct start 210 220`.
+  to the NAS path. Edit the mountpoint line in `/etc/pve/lxc/210.conf` and `221.conf` (check the current
+  `mpN:` entry) so `mp=/data` now points at `/mnt/nas-data`, then `pct start 210` and `pct start 221`.
 
 ## 8. Verify (acceptance checklist)
 
 - [ ] **Hardlinks survived:** in LXC 210, `find /data -links +1 | head` lists files; a grab and its
       library copy share an inode (`ls -li`).
 - [ ] **Arrs hardlink, not copy:** trigger a manual import/preview on a recent grab — no duplicate space used.
-- [ ] **Plex** scans the library and plays + transcodes (scratch still local).
+- [ ] **Jellyfin** scans the library and plays + transcodes (scratch still local).
 - [ ] **Writes work:** no permission-denied in the Arr/qBit logs (id-mapping correct).
 - [ ] Pool healthy: `zpool status` clean; a **scrub** scheduled.
 
@@ -113,5 +113,5 @@ Only after a few clean days. Unmount mergerfs, remove its `/etc/fstab` lines, an
 
 ## Rollback
 
-Until the DAS is wiped: `pct stop 210 220`, repoint the `mpN:` lines in the `.conf`s back to
+Until the DAS is wiped: `pct stop` 210 and 221, repoint the `mpN:` lines in the `.conf`s back to
 `/mnt/media`, `pct start`. The mergerfs pool was only ever read from, so it's intact.

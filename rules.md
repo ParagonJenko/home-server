@@ -8,7 +8,7 @@ Status markers: **ON HOLD** (deferred), **PARTIAL** (physically possible now, fu
 
 ### R1 — Storage expands by adding a disk, never by rebuilding
 - **Why:** ad-hoc capacity growth — bolting extra mounts onto a shared pool — is how the original corruption-prone layout accreted.
-- **Verify:** adding capacity = attach disk + append one branch to the mergerfs config. No data moves, no service reconfigures, Plex's library path is unchanged.
+- **Verify:** adding capacity = attach disk + append one branch to the mergerfs config. No data moves, no service reconfigures, Jellyfin's library path is unchanged.
 
 ### R5 — A workload filling is graceful; the system filling is impossible
 - **Why:** all three past failures came from a shared pool hitting 100% and aborting the ext4 journals inside container images.
@@ -20,7 +20,7 @@ Status markers: **ON HOLD** (deferred), **PARTIAL** (physically possible now, fu
 
 ### R7 — Each workload's behaviour at "full" is a chosen, configured degradation
 - **Why:** the default — writes fail, then the filesystem aborts — is the catastrophic path.
-- **Verify:** Frigate prunes oldest; Arrs and qBittorrent pause and alert; Plex stops importing but keeps serving. No service's answer is "write until the disk errors."
+- **Verify:** Frigate prunes oldest; Arrs and qBittorrent pause and alert; Jellyfin keeps serving. No service's answer is "write until the disk errors."
 
 ### R8 — Every filesystem keeps reserved headroom no workload can allocate
 - **Why:** corruption happens at metadata exhaustion near 100%; a floor of free space prevents ever reaching it.
@@ -62,7 +62,7 @@ Status markers: **ON HOLD** (deferred), **PARTIAL** (physically possible now, fu
 
 ### R21 — Every secret survives a bare-metal rebuild
 - **Why:** R17's "rebuild from docs + PBS" is false if a secret exists only as a gitignored file on a box that just died.
-- **Verify:** each secret — Grafana admin, AdGuard admin, Discord webhook, Eufy RTSP, AMP/Plex, Recyclarr, Arr/Prowlarr API keys, root/PBS logins, PBS datastore encryption key, PBS fingerprint, Proxmox API token, every SSH key, Tailscale auth, Cloudflare DNS API token (reissues the wildcard TLS cert), offsite crypt key — has an off-box copy in a password manager or encrypted vault, and a rebuild restores them from there, not from a surviving box. Rotate anything that ever touched git history.
+- **Verify:** each secret — Grafana admin, AdGuard admin, Discord webhook, Eufy RTSP, AMP, Jellyfin admin, plex.tv token (watchlist), Recyclarr, Arr/Prowlarr API keys, root/PBS logins, PBS datastore encryption key, PBS fingerprint, Proxmox API token, every SSH key, Tailscale auth, Cloudflare DNS API token (reissues the wildcard TLS cert), offsite crypt key — has an off-box copy in a password manager or encrypted vault, and a rebuild restores them from there, not from a surviving box. Rotate anything that ever touched git history.
 
 ### R25 — Software stays patched, and a bad update rolls back
 - **Why:** a clean install has no story for month six; unpatched services are the slow attack surface, and an update with no rollback is a gamble.
@@ -91,7 +91,7 @@ Status markers: **ON HOLD** (deferred), **PARTIAL** (physically possible now, fu
 - **Verify:** boot order is DNS → storage mounts → dependent services, via onboot ordering, startup delays and mount dependencies. The Pi (separate box, sole DNS) powers up first. A cold power-cycle brings the full stack up with no human action.
 
 ### R20 — Remote access follows the kit, independent of the venue's network
-- **Why:** Plex-outside-home and custom apps currently rely on the home IP and port forwards, which break on relocation.
+- **Why:** watching away from home and custom apps must not rely on the home IP and port forwards, which break on relocation.
 - **Verify:** Tailscale provides remote access by stable name regardless of the underlying network; no port forwarding on the venue router is required.
 
 ### R22 — Power loss pauses the system; it never corrupts it

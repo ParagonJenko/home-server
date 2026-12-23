@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # gather-exporter-creds.sh — interactive setup for the application-exporter credentials.
 # Run ON THE PI. It walks every credential one at a time and writes it straight into
-# /opt/pi-stack/.env (gitignored, chmod 600). For the values it can find on the boxes (Plex token,
-# Arr API keys, usernames) it pre-fills a [suggestion] — press Enter to accept, type to override,
+# /opt/pi-stack/.env (gitignored, chmod 600). For the values it can find on the boxes (Arr API keys,
+# usernames) it pre-fills a [suggestion] — press Enter to accept, type to override,
 # or leave blank to skip. PVE/PBS tokens are created on request. Passwords are typed hidden.
 # Nothing is committed; secrets only ever touch .env (R21).
 set -uo pipefail
@@ -49,8 +49,6 @@ echo "Reading what I can off the boxes first..."
 declare -A SUG
 while IFS='=' read -r k v; do [ -n "${k:-}" ] && SUG["$k"]="$v"; done < <(
   $S "root@$NUC1" bash -s <<'REMOTE' 2>/dev/null
-pt=$(pct exec 220 -- bash -c 'f=$(find / -name Preferences.xml 2>/dev/null|head -1); [ -n "$f" ] && grep -o "PlexOnlineToken=\"[^\"]*\"" "$f"' 2>/dev/null | sed 's/.*="//;s/"$//')
-[ -n "$pt" ] && echo "PLEX_TOKEN=$pt"
 pct exec 210 -- bash -c '
   for f in $(find / -path "*/config.xml" 2>/dev/null); do
     k=$(grep -o "<ApiKey>[^<]*</ApiKey>" "$f" 2>/dev/null|sed "s/<[^>]*>//g"); [ -n "$k" ]||continue
@@ -83,22 +81,18 @@ REMOTE
   [ -n "$v" ] && { set_env PVE_TOKEN_VALUE "$v"; echo "    ✓ PVE_TOKEN_VALUE saved ($v)"; } || echo "    !! token creation failed — does claude@pve exist?"
 fi
 
-# --- 2. Plex ---------------------------------------------------------------
-echo "[2] Plex"
-ask PLEX_TOKEN "Plex token" "${SUG[PLEX_TOKEN]:-}"
+# --- 2-4. Arrs -------------------------------------------------------------
+echo "[2] Sonarr";   ask SONARR_API_KEY   "Sonarr API key"   "${SUG[SONARR_API_KEY]:-}"
+echo "[3] Radarr";   ask RADARR_API_KEY   "Radarr API key"   "${SUG[RADARR_API_KEY]:-}"
+echo "[4] Prowlarr"; ask PROWLARR_API_KEY "Prowlarr API key" "${SUG[PROWLARR_API_KEY]:-}"
 
-# --- 3-5. Arrs -------------------------------------------------------------
-echo "[3] Sonarr";   ask SONARR_API_KEY   "Sonarr API key"   "${SUG[SONARR_API_KEY]:-}"
-echo "[4] Radarr";   ask RADARR_API_KEY   "Radarr API key"   "${SUG[RADARR_API_KEY]:-}"
-echo "[5] Prowlarr"; ask PROWLARR_API_KEY "Prowlarr API key" "${SUG[PROWLARR_API_KEY]:-}"
-
-# --- 6. qBittorrent --------------------------------------------------------
-echo "[6] qBittorrent  (or whitelist the Pi in qBit to skip auth — see the runbook)"
+# --- 5. qBittorrent --------------------------------------------------------
+echo "[5] qBittorrent  (or whitelist the Pi in qBit to skip auth — see the runbook)"
 ask        QBIT_USER "qBittorrent username" "${SUG[QBIT_USER]:-}"
 ask_secret QBIT_PASS "qBittorrent password"
 
-# --- 7. PBS token ----------------------------------------------------------
-echo "[7] PBS (pbs-exporter)"
+# --- 6. PBS token ----------------------------------------------------------
+echo "[6] PBS (pbs-exporter)"
 pbs_exists=$($S "root@$PBS" "proxmox-backup-manager user list-tokens root@pam 2>/dev/null | grep -q monitoring && echo yes || echo no" 2>/dev/null)
 pbs_go=0
 case "$pbs_exists" in
@@ -116,17 +110,17 @@ REMOTE
   [ -n "$v" ] && { set_env PBS_TOKEN_VALUE "$v"; echo "    ✓ PBS_TOKEN_VALUE saved ($v)"; } || echo "    !! token creation failed"
 fi
 
-# --- 8. AdGuard ------------------------------------------------------------
-echo "[8] AdGuard"
+# --- 7. AdGuard ------------------------------------------------------------
+echo "[7] AdGuard"
 ask        ADGUARD_USER "AdGuard username" "${SUG[ADGUARD_USER]:-}"
 ask_secret ADGUARD_PASS "AdGuard password"
 
-# --- 9. Home Assistant -----------------------------------------------------
-echo "[9] Home Assistant  (enable the Prometheus integration in HA first — see monitoring-exporters.md)"
+# --- 8. Home Assistant -----------------------------------------------------
+echo "[8] Home Assistant  (enable the Prometheus integration in HA first — see monitoring-exporters.md)"
 ask_secret HA_TOKEN "HA long-lived token (HA profile -> Security -> Long-lived access tokens -> Create)"
 
-# --- 10. Tdarr -------------------------------------------------------------
-echo "[10] Tdarr  (its cruddb/stats API needs a key; find it in Tdarr's UI, or on nuc1:"
+# --- 9. Tdarr -------------------------------------------------------------
+echo "[9] Tdarr  (its cruddb/stats API needs a key; find it in Tdarr's UI, or on nuc1:"
 echo "      pct exec 210 -- grep -ioE '\"[a-z_]*key[a-z_]*\":\"[^\"]*\"' /opt/tdarr/configs/Tdarr_Server_Config.json )"
 ask TDARR_API_KEY "Tdarr API key" "${SUG[TDARR_API_KEY]:-}"
 

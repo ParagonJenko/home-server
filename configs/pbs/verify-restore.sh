@@ -4,7 +4,7 @@
 # it runs, then destroys it. Changes nothing permanent — the live guest is never touched.
 # Green PASS / red FAIL.
 #   ./configs/pbs/verify-restore.sh [GUEST]        # default GUEST=210 (media-pipeline)
-#   PBS_STORE=pbs-backup TARGET_STORAGE=local-lvm ./configs/pbs/verify-restore.sh 220
+#   PBS_STORE=pbs-backup TARGET_STORAGE=local-lvm ./configs/pbs/verify-restore.sh 221
 set -uo pipefail
 GUEST="${1:-210}"
 STORE="${PBS_STORE:-pbs-backup}"

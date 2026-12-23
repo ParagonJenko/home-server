@@ -98,11 +98,11 @@ svg .dot{fill:var(--or)}
 <section class="band" id="media">
   <div class="wrap">
     <h2>Media: from “I want that” to the TV, without a single file copy</h2>
-    <p>You add a title to your Plex Watchlist or Seerr. Sonarr (TV) or Radarr (films) searches through Prowlarr, sends the best release to qBittorrent, then <b>hardlinks</b> the finished file into the library. Plex and Jellyfin only ever read it. Six helpers keep the pool tidy underneath.</p>
+    <p>You add a title to your Plex Watchlist or Seerr. Sonarr (TV) or Radarr (films) searches through Prowlarr, sends the best release to qBittorrent, then <b>hardlinks</b> the finished file into the library. Jellyfin only ever reads it. Six helpers keep the pool tidy underneath.</p>
     <figure>
       <div class="dia big" id="d-media"></div>
       <div class="key"><span><i></i>the path a title takes</span><span><i class="t"></i>supporting call</span><span><i class="d"></i>outside the LAN</span></div>
-      <figcaption>All of the top row except Plex and Jellyfin runs as Docker inside LXC 210 (media-pipeline) on nuc1. Torrents and library share one <code>/data</code> mount, so an import is a hardlink, not a copy. Downloads are removed after import with a ~1 h seed goal.</figcaption>
+      <figcaption>All of the top row except Jellyfin runs as Docker inside LXC 210 (media-pipeline) on nuc1. Torrents and library share one <code>/data</code> mount, so an import is a hardlink, not a copy. Downloads are removed after import with a ~1 h seed goal.</figcaption>
     </figure>
   </div>
 </section>
@@ -113,7 +113,7 @@ svg .dot{fill:var(--or)}
       <h2>Why the pool can’t fill up and break things</h2>
       <ul>
         <li><b>mergerfs floor:</b> each disk refuses writes 250 GB before full, even if the pool total still shows free space.</li>
-        <li><b>What happens at full:</b> qBittorrent pauses, the Arrs stop grabbing, Plex and Jellyfin keep playing.</li>
+        <li><b>What happens at full:</b> qBittorrent pauses, the Arrs stop grabbing, Jellyfin keeps playing.</li>
         <li><b>Early warning:</b> <code>DiskUsageHigh</code> fires at 80% per disk (about 720 GB free).</li>
         <li><b>Store less:</b> Maintainerr deletes big, unwatched, recent titles after 7 days; older ones only go to Discord for a human decision.</li>
         <li><b>Store smaller:</b> Tdarr re-encodes to HEVC/AV1 at about half the size, one CPU worker, off-peak.</li>
@@ -176,7 +176,7 @@ svg .dot{fill:var(--or)}
     <p>The backup server (PBS) snapshots every guest to the USB disk, then rclone pushes an encrypted copy to cloud storage. Secrets live in a vault, never in git.</p>
     <figure>
       <div class="dia big" id="d-backup"></div>
-      <figcaption>Irreplaceable data (configs, Plex metadata, Home Assistant) gets the full treatment. Reconstructable data (the media library) and churn (camera clips) are left out on purpose.</figcaption>
+      <figcaption>Irreplaceable data (configs, Jellyfin watch history, Home Assistant) gets the full treatment. Reconstructable data (the media library) and churn (camera clips) are left out on purpose.</figcaption>
     </figure>
   </div>
 </section>
@@ -207,7 +207,7 @@ const num=(x,y,n)=>`<circle class="dot" cx="${x}" cy="${y}" r="11"/><text class=
 const draw=(id,W,H,label,fn)=>{cur=id;const el=document.getElementById('d-'+id);el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${defs(id)}${fn()}</svg>`};
 
 /* 1 media pipeline */
-draw('media',1100,600,'Media pipeline: a request goes to Sonarr or Radarr, which search via Prowlarr, download with qBittorrent, hardlink into the library, and Plex and Jellyfin play it',()=>[
+draw('media',1100,600,'Media pipeline: a request goes to Sonarr or Radarr, which search via Prowlarr, download with qBittorrent, hardlink into the library, and Jellyfin plays it',()=>[
   box(40,60,180,56,'Recyclarr','quality profiles (TRaSH)'),
   box(330,60,160,56,'Prowlarr','indexer manager'),
   box(545,60,160,56,'FlareSolverr','gets past Cloudflare'),
@@ -215,7 +215,7 @@ draw('media',1100,600,'Media pipeline: a request goes to Sonarr or Radarr, which
   box(30,220,160,60,'Watchlist · Seerr','you ask for a title','hot'),
   box(250,220,180,60,'Sonarr · Radarr','TV · films, pick release','hot'),
   box(510,220,170,60,'qBittorrent','download, ~1 h seed','hot'),
-  box(860,220,200,60,'Plex · Jellyfin','LXC 220 · 221 → your TV','hot'),
+  box(860,220,200,60,'Jellyfin','LXC 221 → your TV','hot'),
   zone(30,350,1040,120,''),
   `<text x="48" y="384" style="font:600 15px Outfit,sans-serif">mergerfs pool  /data</text>`,
   `<text class="zs" x="48" y="406">2 × 4 TB DAS on nuc1</text>`,
@@ -244,18 +244,17 @@ draw('fill',760,300,'Disk fill levels: alert at 80 percent, hard stop 250 gigaby
     `<rect x="${f}" y="${y1}" width="${X+Wd-f}" height="${h}" fill="var(--ink)" opacity=".18"/><rect x="${f}" y="${y2}" width="${X+Wd-f}" height="${h}" fill="var(--ink)" opacity=".18"/>`,
     lb(a-6,32,'80% · DiskUsageHigh alert','hot','end'),lb(f+4,32,'250 GB floor','', 'start'),
     `<text class="s" x="${X}" y="${y2+h+36}" style="text-anchor:start">0</text><text class="s" x="${X+Wd}" y="${y2+h+36}" style="text-anchor:end">4 TB</text>`,
-    lb(X,268,'Past the floor: qBittorrent pauses, Arrs stop grabbing, Plex and Jellyfin keep serving.','','start')].join('')});
+    lb(X,268,'Past the floor: qBittorrent pauses, Arrs stop grabbing, Jellyfin keeps serving.','','start')].join('')});
 
 /* 3 boxes */
 draw('boxes',1100,580,'Hosts: nuc1 runs media, proxy and apps; nuc2 runs Frigate, Home Assistant, PBS, the tunnel, Obsidian sync and the social builder; the Pi runs DNS and monitoring; all on one switch and one UPS',()=>[
   zone(20,20,440,380,'nuc1 · Beelink S13 · .2','media + apps'),
   box(40,72,195,54,'210 media-pipeline','Arrs + qBit · .21','hot'),
   box(245,72,195,54,'240 Nginx','TLS proxy · .20'),
-  box(40,136,195,54,'220 Plex','.22'),
-  box(245,136,195,54,'221 Jellyfin','Quick Sync · .26'),
-  box(40,200,195,54,'230 AMP','game servers · .23'),
-  box(245,200,195,54,'260 property-finder','personal project · .27'),
-  box(40,300,400,62,'2 × 4 TB DAS (USB)','mergerfs → /mnt/media, bound into 210 · 220 · 221','st'),
+  box(40,136,195,54,'221 Jellyfin','Quick Sync · .26'),
+  box(245,136,195,54,'230 AMP','game servers · .23'),
+  box(40,200,195,54,'260 property-finder','personal project · .27'),
+  box(40,300,400,62,'2 × 4 TB DAS (USB)','mergerfs → /mnt/media, bound into 210 · 221','st'),
   ln([[240,298],[240,256]]),
   zone(480,20,380,380,'nuc2 · Beelink S12 Pro · .3','cameras, home, backups'),
   box(500,72,165,54,'111 Frigate','NVR · .24'),
@@ -281,12 +280,12 @@ draw('path',1100,380,'Reaching a service: the device asks AdGuard for the front 
   box(20,110,170,64,'Phone / laptop','on the LAN or Tailscale','hot'),
   box(300,110,190,64,'AdGuard on the Pi','resolves *.home names'),
   box(600,110,190,64,'Nginx · LXC 240','.20 · wildcard TLS','hot'),
-  box(890,110,190,64,'Plex · LXC 220','plex-lxc:32400','hot'),
-  ln([[190,128],[297,128]]),num(244,100,1),lb(244,82,'plex.home…?'),
+  box(890,110,190,64,'Jellyfin · LXC 221','jellyfin-lxc:8096','hot'),
+  ln([[190,128],[297,128]]),num(244,100,1),lb(244,82,'jellyfin.home…?'),
   ln([[297,156],[192,156]]),lb(244,176,'→ .20'),
   ln([[105,174],[105,240],[695,240],[695,177]],'hot'),num(400,240,2),lb(400,268,'HTTPS to .20','hot'),
-  ln([[600,128],[493,128]]),num(546,100,3),lb(546,82,'plex-lxc…?'),
-  ln([[493,156],[598,156]]),lb(546,176,'→ .22'),
+  ln([[600,128],[493,128]]),num(546,100,3),lb(546,82,'jellyfin-lxc…?'),
+  ln([[493,156],[598,156]]),lb(546,176,'→ .26'),
   ln([[790,142],[887,142]],'hot'),num(838,112,4),lb(838,166,'plain HTTP','hot'),
   box(20,300,500,56,'From outside: Tailscale onto the LAN','no ports open on the router','ext'),
   box(580,300,500,56,'Cloudflare tunnel (LXC 112)','exposes only the HA-MCP endpoint, not HA’s login','ext'),
@@ -327,7 +326,7 @@ draw('watch',1100,320,'Monitoring: exporters and probes feed Prometheus on the P
 
 /* 7 backups */
 draw('backup',1100,330,'Backups: guests back up to PBS on the USB disk, then an encrypted copy syncs to cloud storage; secrets live in an off-box vault; media and camera clips are excluded',()=>[
-  box(20,60,220,80,'Every guest','configs, Plex metadata, HA','hot'),
+  box(20,60,220,80,'Every guest','configs, watch history, HA','hot'),
   box(330,60,200,80,'PBS · VM 900','nightly, deduplicated','hot'),
   box(620,60,200,80,'2 TB USB HDD','keep 7 daily · 4 weekly · 6 monthly','st'),
   box(890,60,190,80,'Cloud storage','encrypted, offsite','hot ext'),
