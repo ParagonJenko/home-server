@@ -21,6 +21,7 @@ The service map and the Nginx routing table. Every proxied service has two DNS n
 | Frigate | nuc2 | LXC 111 | 8971 (auth UI), 5000 (**unauth — never expose**) | via front name |
 | cloudflared (HA-MCP tunnel) | nuc2 | LXC 112 | — (outbound tunnel only; exposes the HA-MCP endpoint, not HA's UI) | — |
 | social-builder (builds Social Publisher drafts; systemd timer, every 30 min) | nuc2 | LXC 113 | — (outbound only: `social.ideasquared.co.uk` + GitHub; `runbooks/social-builder.md`) | — |
+| obsidian-sync (CouchDB for Obsidian Self-hosted LiveSync; `runbooks/obsidian.md`) | nuc2 | LXC 114 | 5984 | via front name |
 | Home Assistant | nuc2 | VM 910 | 80 | — (direct; serves on :80 from a restored config, HAOS default is 8123) |
 | PBS | nuc2 | VM 900 | 8007 | — |
 | AdGuard | pi | — | 53 (DNS), 8081 (admin) | — |
@@ -45,6 +46,7 @@ Routes by `Host:` header. Backends are addressed by name, through the Pi resolve
 | `prowlarr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:9696` |
 | `seerr.home.alexjenkinson.com` | `media-pipeline.home.alexjenkinson.com:5055` |
 | `property.home.alexjenkinson.com` | `property-lxc.home.alexjenkinson.com:3000` |
+| `obsidian.home.alexjenkinson.com` | `obsidian-lxc.home.alexjenkinson.com:5984` |
 
 ## Notes
 

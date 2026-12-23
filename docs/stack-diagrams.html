@@ -247,7 +247,7 @@ draw('fill',760,300,'Disk fill levels: alert at 80 percent, hard stop 250 gigaby
     lb(X,268,'Past the floor: qBittorrent pauses, Arrs stop grabbing, Plex and Jellyfin keep serving.','','start')].join('')});
 
 /* 3 boxes */
-draw('boxes',1100,580,'Hosts: nuc1 runs media, proxy and apps; nuc2 runs Frigate, Home Assistant, PBS and the tunnel; the Pi runs DNS and monitoring; all on one switch and one UPS',()=>[
+draw('boxes',1100,580,'Hosts: nuc1 runs media, proxy and apps; nuc2 runs Frigate, Home Assistant, PBS, the tunnel, Obsidian sync and the social builder; the Pi runs DNS and monitoring; all on one switch and one UPS',()=>[
   zone(20,20,440,380,'nuc1 · Beelink S13 · .2','media + apps'),
   box(40,72,195,54,'210 media-pipeline','Arrs + qBit · .21','hot'),
   box(245,72,195,54,'240 Nginx','TLS proxy · .20'),
@@ -262,8 +262,10 @@ draw('boxes',1100,580,'Hosts: nuc1 runs media, proxy and apps; nuc2 runs Frigate
   box(675,72,165,54,'VM 910 Home Assistant','.25'),
   box(500,136,165,54,'VM 900 PBS','backups · .5'),
   box(675,136,165,54,'112 cloudflared','HA-MCP tunnel'),
+  box(500,200,165,54,'114 obsidian-sync','notes sync · .28'),
+  box(675,200,165,54,'113 social-builder','every 30 min'),
   box(500,300,340,62,'2 TB USB HDD','PBS datastore (passed to VM 900)','st'),
-  ln([[582,298],[582,192]]),
+  ln([[582,300],[582,278],[490,278],[490,163],[498,163]]),
   zone(880,20,200,380,'Pi · .4','DNS + monitoring'),
   box(895,72,170,48,'AdGuard','the only DNS'),
   box(895,130,170,48,'Prometheus','metrics'),

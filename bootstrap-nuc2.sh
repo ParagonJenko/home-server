@@ -30,5 +30,6 @@ run bash -c 'echo "Then: pvesm add pbs on each NUC (G4), a test restore (G5), an
 # Personal projects. Asks for a Social Publisher build key; won't enable its timer without one —
 # see runbooks/social-builder.md.
 run ./configs/lxc/social-builder.sh                # LXC 113 (social-builder)
+run ./configs/lxc/obsidian-sync.sh                 # LXC 114 (Obsidian notes sync — runbooks/obsidian.md)
 
 echo "=== NUC-2 done. Finish on the Pi (Stage H), then G/I/J. ==="
