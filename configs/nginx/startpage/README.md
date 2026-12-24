@@ -40,19 +40,6 @@ request falls through to the first HTTPS site (Jellyfin).
 4. Visit `https://start.home.alexjenkinson.com`. The `*.home.alexjenkinson.com` wildcard cert already
    covers it, so no new certificate.
 
-## Email addresses
-
-The **📧 Email addresses** list comes from the *Email* tab of the "ideaSquared Social Profiles" sheet, so
-adding or changing an address there updates the page (Google can take about 5 minutes). The addresses are
-never in this repo: it's public.
-
-Connect it once: in the sheet, File → Share → Publish to web → **Email** tab → **.csv** → Publish, copy the
-link, then on nuc1:
-```bash
-./configs/nginx/set-emails-url.sh
-```
-Anyone with that link can read the tab, so keep passwords and private notes out of it.
-
 ## Make it your Chrome new tab
 
 Chrome blocks pages from overriding the new-tab page directly, so use a tiny extension (one-time):
