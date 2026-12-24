@@ -196,6 +196,16 @@
   .cal-legend{font-family:var(--font-mono); font-size:.62rem; color:var(--faint)}
   .cal-links{font-family:var(--font-mono); font-size:.68rem; margin:.5rem 0 0; color:var(--faint)}
   .cal-links a{color:var(--muted)}
+  /* email addresses: one column per venture, click a row to copy */
+  .mails{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:.8rem; align-items:start}
+  .mbox{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:.7rem .5rem .5rem; min-width:0}
+  .mbox h3{margin:0 .5rem .35rem; font-size:.84rem; font-weight:600}
+  .mail{display:block; width:100%; font:inherit; text-align:left; background:none; border:0; border-radius:7px; padding:.28rem .5rem; cursor:pointer; color:var(--fg)}
+  .mail:hover{background:var(--surface-hi)}
+  .mail:focus-visible{outline:none; box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+  .mail .addr{display:block; font-family:var(--font-mono); font-size:.76rem; overflow-wrap:anywhere}
+  .mail .use{display:block; font-size:.7rem; color:var(--muted)}
+  .mail.dead .use{color:#f85149} .mail.copied .use{color:#3fb950}
   @media (max-width:820px){ .cal-body{grid-template-columns:1fr} .cal-week{grid-template-columns:repeat(4,1fr)} }
   .empty{color:var(--muted); font-size:.9rem; padding:1rem 0; display:none}
   footer{margin-top:1rem; color:var(--faint); font-size:.72rem; font-family:var(--font-mono)}
@@ -425,6 +435,11 @@
         <a class="card" href="https://linear.app/ideasquared"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/linear.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>L</span></span><span class="meta"><span class="name">Linear</span><span class="host">linear.app/ideasquared</span></span></a>
         <a class="card" href="https://discord.com/app"><span class="badge"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/discord.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="ltr" hidden>D</span></span><span class="meta"><span class="name">Discord</span><span class="host">discord.com</span></span></a>
       </div>
+    </details>
+
+    <details class="group" open id="mail-group">
+      <summary class="group-label">📧 Email addresses — click to copy</summary>
+      <div class="mails" id="mails"></div>
     </details>
   </section>
 
@@ -744,18 +759,59 @@
     var q = sc ? '' : input.value.toLowerCase().trim(), any = false;
     filtering = true;
     links.forEach(function(c){ var m = !q || c.dataset.search.indexOf(q) !== -1; c.hidden = !m; if(m) any = true; });
-    rows.forEach(function(r){ r.hidden = !vis(r, '.chip, .soc'); });
+    rows.forEach(function(r){ r.hidden = !vis(r, '.chip, .soc, .mail'); });
     groups.forEach(function(g){
       if(g.id === 'cal-group'){ g.hidden = !!q; return; }
-      var has = vis(g, '.card, .chip, .soc');
+      var has = vis(g, '.card, .chip, .soc, .mail');
       g.hidden = !has;
       if(q && has) g.open = true;
       if(!q){ var key = g.querySelector('summary').textContent.trim(); g.open = load().indexOf(key) === -1; }
     });
-    zones.forEach(function(z){ z.hidden = !vis(z, '.card, .chip, .soc'); });
+    zones.forEach(function(z){ z.hidden = !vis(z, '.card, .chip, .soc, .mail'); });
     empty.style.display = any ? 'none' : 'block';
     setTimeout(function(){ filtering = false; }, 0);
   }
+  // Email addresses — edit this list by hand to match the groups in Zoho admin.
+  // Each entry is 'name': 'what it is for'. Start the text with '!' if the group has no members
+  // (mail to it reaches nobody): it shows in red.
+  var EMAILS = [
+    {brand:'ideaSquared', domain:'ideasquared.co.uk', names:{
+      abuse:'Abuse reports', careers:'Careers', companieshouse:'Companies House', contracts:'Contracts',
+      hello:'General contact', investors:'Investors', marketing:'Marketing', partnerships:'Partnerships',
+      press:'Press', rescues:'Rescues', safeworkplace:'Safe workplace', security:'Security',
+      social:'Social media sign-ups', support:'Support'}},
+    {brand:'AdoptDontShop', domain:'adoptdontshop.app', names:{
+      abuse:'Abuse reports', api:'!APIs', customersupport:'!Customer support', domains:'!Domains',
+      hello:'General contact', legal:'Legal', marketing:'!Marketing', outreach:'Outreach', privacy:'Privacy requests',
+      security:'Security', 'security-reports':'Security reports', social:'Social media sign-ups', support:'Support'}},
+    {brand:'CreatrGrid', domain:'creatrgrid.com', names:{
+      hello:'General contact', legal:'Legal', privacy:'Privacy requests', social:'Social media sign-ups', support:'Support'}},
+    {brand:'Wellyboot Games', domain:'wellybootgames.com', names:{
+      hello:'General contact', legal:'Legal', playtest:'Playtest sign-ups and feedback', press:'Press and creators',
+      privacy:'Privacy requests', social:'Social media sign-ups', support:'Player help'}}
+  ];
+  (function(){
+    var box = document.getElementById('mails');
+    function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+    EMAILS.forEach(function(g){
+      var m = el('div', 'mbox'); m.appendChild(el('h3', null, g.brand));
+      Object.keys(g.names).forEach(function(n){
+        var addr = n + '@' + g.domain, dead = g.names[n].charAt(0) === '!', what = g.names[n].replace(/^!/, '');
+        var text = dead ? what + ' · nobody receives this' : what;
+        var a = el('button', 'mail' + (dead ? ' dead' : '')), use = el('span', 'use', text);
+        a.type = 'button'; a.appendChild(el('span', 'addr', addr)); a.appendChild(use);
+        a.dataset.copy = addr;
+        a.dataset.search = ('email ' + g.brand + ' ' + addr + ' ' + what).toLowerCase();
+        a.addEventListener('click', function(){
+          copyText(addr).then(function(){ use.textContent = 'copied ✓'; a.classList.add('copied'); }, function(){ use.textContent = 'copy failed'; })
+            .then(function(){ setTimeout(function(){ use.textContent = text; a.classList.remove('copied'); }, 1600); });
+        });
+        m.appendChild(a); links.push(a);
+      });
+      box.appendChild(m); rows.push(m);
+    });
+  })();
+
   // SSH cards: click copies the command (clipboard API on https; select-and-copy fallback),
   // then flashes "copied" in place of the host line.
   function copyText(t){
