@@ -25,8 +25,8 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 | amp (LXC 230) rootfs | nuc1 local-lvm | TBD G | — |
 | nginx (LXC 240) rootfs | nuc1 local-lvm | TBD G | — |
 | property-finder (LXC 260) rootfs | nuc1 local-lvm | 16 G | SQLite writes fail; scrapes stop, UI keeps serving |
+| social-builder (LXC 113) rootfs | nuc1 local-lvm | 16 G | Builds fail (exit 1 → `SocialBuilderFailing`); drafts stay queued in the app. `run.sh` deletes build folders older than 3 days (a video keeps every frame as a PNG) |
 | frigate (LXC 111) rootfs | nuc2 local-lvm | 260 G | Prunes oldest (14-day motion retention) |
-| social-builder (LXC 113) rootfs | nuc2 local-lvm | 16 G | Builds fail (exit 1 → `SocialBuilderFailing`); drafts stay queued in the app. `run.sh` deletes build folders older than 3 days (a video keeps every frame as a PNG) |
 | obsidian-sync (LXC 114) rootfs | nuc2 local-lvm | 8 G | CouchDB refuses writes; sync stops, every device keeps its full local copy of the notes |
 | pbs (VM 900) system disk | nuc2 local-lvm | 16 G | — |
 | homeassistant (VM 910) system disk | nuc2 local-lvm | 32 G | — |
@@ -44,9 +44,9 @@ The sum of local-lvm LV caps on each SSD must be under SSD size minus ~10% headr
 | media-pipeline (LXC 210) | **6 GB** | 2 GB | Was 2 GB — too tight for the 6-service Arr stack; a spike (Bazarr scan / FlareSolverr Chrome) swap-thrashed into 504s (2026-11-18). `GuestMemoryHigh` alert (>90%) now catches it early. |
 | jellyfin (LXC 221) | 2 GB | 512 MB | Quick Sync does the transcoding, so RAM stays low. |
 | property-finder (LXC 260) | 1.5 GB | 1 GB | Scraper's headless Chromium is the spike (every 6 h). nuc1 total with 210/221/230/240: ~12 GB of 15 — ceilings, not reservations, but watch `GuestMemoryHigh`. |
+| social-builder (LXC 113, nuc1) | 2 GB | 512 MB | Headless Chromium + ffmpeg on a video draft is the spike; idle between 30-min runs. Takes nuc1's ceilings to ~14 GB of 15, so watch `GuestMemoryHigh`. |
 
-| social-builder (LXC 113, nuc2) | 2 GB | 512 MB | Headless Chromium + ffmpeg on a video draft is the spike; idle between 30-min runs. On nuc2 (not nuc1) because nuc1's ceilings were ~14 of 15 GB when it was built. nuc2's RAM isn't recorded yet — with Frigate 4 G, PBS 4 G, HA 4 G, cloudflared 256 M it's ~14.3 G of ceilings; check `free -g` on nuc2. |
-| obsidian-sync (LXC 114, nuc2) | 512 MB | 256 MB | One small CouchDB. Takes nuc2's ceilings to ~14.8 G — the create script shows nuc2's real free RAM and asks before going ahead if it is under 1 GB. |
+| obsidian-sync (LXC 114, nuc2) | 512 MB | 256 MB | One small CouchDB. nuc2's ceilings with Frigate 4 G, PBS 4 G, HA 4 G, cloudflared 256 M: ~12.8 G. nuc2's RAM isn't recorded yet (check `free -g`) — the create script shows nuc2's real free RAM and asks before going ahead if it is under 1 GB. |
 
 Other guests keep their defaults until a `GuestMemoryHigh` alert says otherwise — raise + record here.
 

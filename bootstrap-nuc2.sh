@@ -27,9 +27,6 @@ run ./configs/pbs/pbs-vm.sh                        # G3: prompts for ISO + USB b
 pause "Install PBS from the VM console, switch boot off the ISO, run datastore-setup.sh on the VM."
 run bash -c 'echo "Then: pvesm add pbs on each NUC (G4), a test restore (G5), and offsite sync (G6)."'
 
-# Personal projects. Asks for a Social Publisher build key; won't enable its timer without one —
-# see runbooks/social-builder.md.
-run ./configs/lxc/social-builder.sh                # LXC 113 (social-builder)
 run ./configs/lxc/obsidian-sync.sh                 # LXC 114 (Obsidian notes sync — runbooks/obsidian.md)
 
 echo "=== NUC-2 done. Finish on the Pi (Stage H), then G/I/J. ==="

@@ -197,14 +197,14 @@ root folder missing, update available…). Open the app → System → Status to
 `https://<app>.home.alexjenkinson.com`.
 
 ## SocialBuilderFailing
-Two social-builder runs in a row (LXC 113, nuc2) exited non-zero, or the generator couldn't update
+Two social-builder runs in a row (LXC 113, nuc1) exited non-zero, or the generator couldn't update
 (`git pull` / `pip install`). Drafts wait in Social Publisher's queue; nothing is lost or posted. One
 failed draft alone doesn't fire this — its reasons are on the draft in the app.
 `pct exec 113 -- journalctl -u social-builder -n 80 --no-pager`, then
 [`social-builder.md`](social-builder.md) → Troubleshoot (exit 2 / 401 / 403 = the build key).
 
 ## SocialBuilderStale
-No social-builder run metric in over 2h. On nuc2: `pct status 113`;
+No social-builder run metric in over 2h. On nuc1: `pct status 113`;
 `pct exec 113 -- systemctl list-timers social-builder.timer`; run
 `/usr/local/bin/social-builder-metrics.sh 113` by hand (cron: `/etc/cron.d/social-builder-metrics`).
 See [`social-builder.md`](social-builder.md).

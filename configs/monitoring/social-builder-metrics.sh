@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # social-builder-metrics.sh — copy the social-builder run metric out of its LXC into this host's
 # node_exporter textfile collector, so the Pi's Prometheus sees it (the CT runs no exporter and
-# opens no ports). Cron every 5 min on NUC-2, installed by configs/lxc/social-builder.sh.
+# opens no ports). Cron every 5 min on NUC-1, installed by configs/lxc/social-builder.sh.
 # If the CT is down or the copy fails, the old file stays and SocialBuilderStale fires once its
 # timestamp is over 2h old. [R11 — alerts inform, never protect]
 #   usage: social-builder-metrics.sh [CTID]   (default 113)

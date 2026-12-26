@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh — one social-builder run inside LXC 113 (nuc2). Started every 30 min by social-builder.timer
+# run.sh — one social-builder run inside LXC 113 (nuc1). Started every 30 min by social-builder.timer
 # (as the unprivileged user social-builder); safe to run by hand the same way:
 #   runuser -u social-builder -- /opt/social-builder/run.sh [--dry-run]
 #
@@ -7,7 +7,7 @@
 #   2. git pull --ff-only the generator; reinstall requirements only if requirements.txt changed.
 #   3. pull.py under a timeout: claims queued drafts in Social Publisher, builds them, sends the posts
 #      back for approval ("Nothing to build." when the queue is empty).
-#   4. Write a textfile metric (exit code, update ok, timestamp) that the nuc2 host copies into
+#   4. Write a textfile metric (exit code, update ok, timestamp) that the nuc1 host copies into
 #      node_exporter, so SocialBuilderFailing / SocialBuilderStale alert via Alertmanager → Discord.
 # Output goes to the journal (journalctl -u social-builder). Exit code = pull.py's: 0 ok, 1 a draft
 # failed or the app was unreachable, 2 bad setting, 124 timed out.

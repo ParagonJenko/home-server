@@ -34,9 +34,9 @@ You do **not** hand-apply container config over SSH. Container builds are define
 | LXC 230 amp (.23) | nuc1 | AMP game panel |
 | LXC 240 nginx (.20) | nuc1 | reverse proxy (every front name → here) |
 | LXC 260 property-finder (.27) | nuc1 | personal project |
+| LXC 113 social-builder | nuc1 | builds Social Publisher drafts every 30 min (systemd timer, outbound only) |
 | LXC 111 frigate (.24) | nuc2 | NVR (port 5000 is unauth — never expose) |
 | LXC 112 cloudflared | nuc2 | HA-MCP tunnel (outbound only) |
-| LXC 113 social-builder | nuc2 | builds Social Publisher drafts every 30 min (systemd timer, outbound only) |
 | LXC 114 obsidian-sync (.28) | nuc2 | CouchDB for Obsidian LiveSync (notes — irreplaceable) |
 | VM 900 pbs (.5) / VM 910 HAOS (.25) | nuc2 | backups / Home Assistant |
 

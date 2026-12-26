@@ -1,7 +1,7 @@
 # Social builder: set up, check, troubleshoot
 
 Builds the posts drafted in **Social Publisher** (`https://social.ideasquared.co.uk`) automatically, so
-nobody has to run a command. Every 30 minutes a systemd timer in **LXC 113 on nuc2** runs
+nobody has to run a command. Every 30 minutes a systemd timer in **LXC 113 on nuc1** runs
 [`ideaSquared/social-generator`](https://github.com/ideaSquared/social-generator)'s `pull.py`: it claims
 the queued drafts, renders them (headless Chromium + ffmpeg), and sends each post back to **Needs
 approval**. Nothing is approved, scheduled or published from here. With an empty queue it logs
@@ -9,11 +9,11 @@ approval**. Nothing is approved, scheduled or published from here. With an empty
 
 | Piece | Where |
 |---|---|
-| Build script (creates/updates the CT) | `configs/lxc/social-builder.sh` — run as root on **nuc2**, from the repo root |
+| Build script (creates/updates the CT) | `configs/lxc/social-builder.sh` — run as root on **nuc1**, from the repo root |
 | Wrapper, service, timer, env template | `configs/social-builder/` (`run.sh`, `social-builder.service`, `social-builder.timer`, `social-builder.env.example`) |
-| Build key (secret) | `configs/social-builder/social-builder.env` on nuc2 (gitignored) → `/etc/social-builder/social-builder.env` in the CT. Also in the vault (R21) |
+| Build key (secret) | `configs/social-builder/social-builder.env` on nuc1 (gitignored) → `/etc/social-builder/social-builder.env` in the CT. Also in the vault (R21) |
 | In the CT | generator clone + venv `/opt/social-generator`; wrapper `/opt/social-builder/run.sh`; user `social-builder`, home/state `/var/lib/social-builder` (lock, metric, `out-drafts/`) |
-| Alerts | `SocialBuilderFailing`, `SocialBuilderStale` (`configs/monitoring/alerts.yml`, [`alerts.md`](alerts.md)) via `configs/monitoring/social-builder-metrics.sh` (nuc2 cron, every 5 min) |
+| Alerts | `SocialBuilderFailing`, `SocialBuilderStale` (`configs/monitoring/alerts.yml`, [`alerts.md`](alerts.md)) via `configs/monitoring/social-builder-metrics.sh` (nuc1 cron, every 5 min) |
 
 ## How a run works
 
@@ -28,7 +28,7 @@ approval**. Nothing is approved, scheduled or published from here. With an empty
    30-minute claim in the app ends. Build folders older than 3 days are deleted first — the app holds the
    real state, and the 16 G rootfs is capped (R6).
 4. **Report.** Everything goes to the journal. `run.sh` writes a textfile metric (exit code, update ok,
-   timestamp); nuc2's cron copies it into node_exporter, and Prometheus alerts in Discord when two runs in
+   timestamp); nuc1's cron copies it into node_exporter, and Prometheus alerts in Discord when two runs in
    a row fail (`SocialBuilderFailing`) or no run for 2h (`SocialBuilderStale`). One failed draft is not
    an alert: its reasons are on the draft in the app, and the next run is clean.
 
@@ -39,15 +39,15 @@ Exit codes (pull.py's): `0` built or nothing waiting, `1` a draft failed or the 
 
 1. **Make a build key.** Social Publisher → **System → Import keys** → new key, scope **build**. It's
    shown once and starts `sp_import_`. Save it in the vault (R21).
-2. **Create the container** (on nuc2, as root):
+2. **Create the container** (on nuc1, as root):
    ```bash
-   asquared ssh nuc2
+   asquared ssh nuc1
    cd ~/home-server && git pull
    ./configs/lxc/social-builder.sh
    ```
    It creates CT 113 (Debian 13, unprivileged, 2 cores, 2 GB, 16 G), installs Python, Chromium,
    ffmpeg, fonts and unattended security updates (R25), clones the generator, builds the venv, runs the
-   generator's own tests, and installs the wrapper, service, timer and the nuc2 metric cron.
+   generator's own tests, and installs the wrapper, service, timer and the nuc1 metric cron.
 3. **Put the key in the env file.** On the first run the script copies `social-builder.env.example` to
    `configs/social-builder/social-builder.env` and asks for the key (typed hidden). To do it by hand
    instead:
@@ -98,4 +98,4 @@ posts appear in Social Publisher under **Needs approval**; failed drafts show th
 | `timed out after 50m` (exit 124) | Many/long video drafts. Raise `SOCIAL_BUILDER_TIMEOUT` or lower `SOCIAL_BUILDER_LIMIT` in the env file |
 | `A previous run is still going` every time | A stuck run: `pct exec 113 -- systemctl status social-builder`; `systemctl stop social-builder` |
 | Rootfs filling (`GuestDiskHigh`) | Built drafts are deleted at once (`pull.py --clean`) and failed ones after 24 hours, so this means many failed drafts: read the journal, fix them in the app, or delete `/var/lib/social-builder/out-drafts/*/` (keep `.publisher.json`) |
-| `SocialBuilderStale` | `pct status 113`; timer enabled? metric cron on nuc2: `/usr/local/bin/social-builder-metrics.sh 113` |
+| `SocialBuilderStale` | `pct status 113`; timer enabled? metric cron on nuc1: `/usr/local/bin/social-builder-metrics.sh 113` |

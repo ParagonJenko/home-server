@@ -37,5 +37,8 @@ run ./configs/lxc/amp.sh                           # E4
 # Personal projects (own repos). Waits for its per-box config before starting — see
 # configs/property-finder/README.md.
 run ./configs/lxc/property-finder.sh               # LXC 260 (pauses for a GitHub deploy key)
+# Asks for a Social Publisher build key; won't enable its timer without one — see
+# runbooks/social-builder.md.
+run ./configs/lxc/social-builder.sh                # LXC 113 (social-builder)
 
 echo "=== NUC-1 done. Next: ./bootstrap-nuc2.sh, then the Pi's monitoring (Stage H). ==="

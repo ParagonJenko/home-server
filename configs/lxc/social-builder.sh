@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# social-builder.sh — LXC 113 on NUC-2: builds the posts drafted in Social Publisher
+# social-builder.sh — LXC 113 on NUC-1: builds the posts drafted in Social Publisher
 # (https://social.ideasquared.co.uk) with github.com/ideaSquared/social-generator `pull.py`, every
 # 30 min from a systemd timer, so nobody has to run it by hand. Outbound only (the app + GitHub +
 # Debian mirrors): no ports, no DNS name, no reservation. Unprivileged; plain systemd, no Docker.
 # The build key lives in the gitignored configs/social-builder/social-builder.env (R21).
-# On NUC-2 because NUC-1's guest RAM ceilings are already ~14 of its 15 GB (storage.md), and to keep
-# a Chromium/ffmpeg render away from the media stack. [R6 R13 R19 R21 R25]
+# Its 2 GB takes NUC-1's guest RAM ceilings to ~14 of its 15 GB (storage.md). [R6 R13 R19 R21 R25]
 # Re-run to update: it git-pulls the generator, re-pushes the wrapper/units/env and restarts nothing
-# that is mid-run. Run as root on NUC-2, from the repo root. Runbook: runbooks/social-builder.md.
+# that is mid-run. Run as root on NUC-1, from the repo root. Runbook: runbooks/social-builder.md.
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../lib/common.sh
